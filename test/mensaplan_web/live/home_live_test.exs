@@ -86,4 +86,24 @@ defmodule MensaplanWeb.HomeLiveTest do
     assert has_element?(view, "#positions-#{user.id}")
     assert Mensaplan.Positions.get_position_of_user(user).canteen == "mensa-garching"
   end
+
+  test "admin link on homepage is only visible to admin user", %{conn: conn} do
+    # Logged out
+    conn_anon = get(conn, ~p"/en")
+    refute html_response(conn_anon, 200) =~ ~s(href="/admin")
+
+    # Regular user
+    regular_user = user_fixture(%{name: "Regular User"})
+    conn_regular = conn |> init_test_session(%{user: regular_user}) |> get(~p"/en")
+    refute html_response(conn_regular, 200) =~ ~s(href="/admin")
+
+    # Admin user (id == 1)
+    admin_user =
+      user_fixture(%{name: "Admin User"})
+      |> Ecto.Changeset.change(%{id: 1})
+      |> Mensaplan.Repo.update!()
+
+    conn_admin = conn |> init_test_session(%{user: admin_user}) |> get(~p"/en")
+    assert html_response(conn_admin, 200) =~ ~s(href="/admin")
+  end
 end

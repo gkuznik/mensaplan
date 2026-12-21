@@ -189,6 +189,17 @@ defmodule Mensaplan.AccountsTest do
       assert group.owner == new_owner
       assert group.members == [new_owner]
     end
+
+    test "set_group_owner/2 changes owner and ensures new owner is a member" do
+      owner = user_fixture()
+      new_owner = user_fixture()
+      group = group_fixture(%{}, owner: owner)
+
+      assert {:ok, updated} = Accounts.set_group_owner(group, new_owner)
+      assert updated.owner_id == new_owner.id
+      assert Enum.any?(updated.members, &(&1.id == new_owner.id))
+      assert Enum.any?(updated.members, &(&1.id == owner.id))
+    end
   end
 
   describe "invites" do

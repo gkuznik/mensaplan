@@ -8,6 +8,7 @@ defmodule MensaplanWeb.Admin.GroupHTML do
   """
   attr :changeset, Ecto.Changeset, required: true
   attr :action, :string, required: true
+  attr :users, :list, required: true
 
   def group_form(assigns)
 end

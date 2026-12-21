@@ -4,7 +4,7 @@
     <:subtitle>Use this form to manage group records in your database.</:subtitle>
   </.header>
 
-  <.group_form changeset={@changeset} action={~p"/admin/groups/#{@group}"} />
+  <.group_form changeset={@changeset} action={~p"/admin/groups/#{@group}"} users={@users} />
 
   <.back navigate={~p"/admin/groups"}>Back to groups</.back>
 </div>

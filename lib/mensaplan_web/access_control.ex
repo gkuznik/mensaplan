@@ -16,8 +16,11 @@ defmodule MensaplanWeb.AccessControl do
     end
   end
 
+  def admin?(%{id: 1}), do: true
+  def admin?(_), do: false
+
   def admin_only(conn, _opts) do
-    if conn.assigns[:user].id == 1 do
+    if admin?(conn.assigns[:user]) do
       conn
     else
       conn

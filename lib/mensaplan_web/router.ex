@@ -55,6 +55,9 @@ defmodule MensaplanWeb.Router do
     post "/fetch_dishes", MensaplanWeb.Admin.PageController, :fetch_dishes
     resources "/dishes", MensaplanWeb.Admin.DishController
     resources "/groups", MensaplanWeb.Admin.GroupController
+    post "/groups/:id/members", MensaplanWeb.Admin.GroupController, :add_member
+    delete "/groups/:id/members/:user_id", MensaplanWeb.Admin.GroupController, :remove_member
+    post "/groups/:id/members/:user_id/owner", MensaplanWeb.Admin.GroupController, :make_owner
     resources "/users", MensaplanWeb.Admin.UserController
     live_dashboard "/dashboard", metrics: MensaplanWeb.Telemetry
 

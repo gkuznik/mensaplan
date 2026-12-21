@@ -5,7 +5,13 @@
   <.input field={f[:name]} type="text" label="Name" />
   <.input field={f[:avatar]} type="text" label="Avatar" />
   <.input field={f[:server_id]} type="number" label="Server" />
-  <.input field={f[:owner_id]} type="number" label="Owner" />
+  <.input
+    field={f[:owner_id]}
+    type="select"
+    label="Owner"
+    prompt="Choose an owner"
+    options={Enum.map(@users, fn u -> {"#{u.name} (ID: #{u.id})", u.id} end)}
+  />
   <:actions>
     <.button>Save Group</.button>
   </:actions>

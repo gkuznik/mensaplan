@@ -5,9 +5,7 @@ defmodule Mensaplan.Periodically do
   import Mensaplan.Helpers
   alias Mensaplan.Canteens
   alias Mensaplan.Mensa
-  alias Mensaplan.Canteens
   alias Mensaplan.Mensa.Dish
-  alias Mensaplan.Canteens
   alias Mensaplan.Mensa.DishDate
   alias Mensaplan.Positions.Position
   alias Mensaplan.Repo
@@ -66,6 +64,10 @@ defmodule Mensaplan.Periodically do
 
   def handle_call({:fetch_dishes, date}, _from, state) do
     {:reply, fetch_dishes(date), state}
+  end
+
+  def handle_call({:fetch_dishes, date, canteen_id}, _from, state) do
+    {:reply, fetch_dishes_for_canteen(date, canteen_id), state}
   end
 
   def fetch_dishes(date) do

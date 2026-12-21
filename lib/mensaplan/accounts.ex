@@ -36,7 +36,7 @@ defmodule Mensaplan.Accounts do
   def add_user_to_group(%User{} = user, %Group{} = group) do
     group = Repo.preload(group, [:owner, :members])
 
-    if !Enum.member?(group.members, user) do
+    if !Enum.any?(group.members, &(&1.id == user.id)) do
       change_group(group)
       |> Ecto.Changeset.put_assoc(:members, [user | group.members])
       |> Repo.update!()
@@ -226,6 +226,23 @@ defmodule Mensaplan.Accounts do
   def update_group(%Group{} = group, attrs) do
     group
     |> Group.changeset(attrs)
+    |> Repo.update()
+  end
+
+  def set_group_owner(%Group{} = group, %User{} = new_owner) do
+    group = Repo.preload(group, [:owner, :members])
+
+    members =
+      if Enum.any?(group.members, &(&1.id == new_owner.id)) do
+        group.members
+      else
+        [new_owner | group.members]
+      end
+
+    group
+    |> change_group()
+    |> Ecto.Changeset.put_assoc(:owner, new_owner)
+    |> Ecto.Changeset.put_assoc(:members, members)
     |> Repo.update()
   end
 

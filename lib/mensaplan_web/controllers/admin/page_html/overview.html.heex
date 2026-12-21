@@ -9,9 +9,19 @@
   <a href={~p"/admin/groups"} class="hover:text-blue-700">Groups</a>
   <a href={~p"/admin/dishes"} class="hover:text-blue-700">Dishes</a>
 
-  <form action={~p"/admin/fetch_dishes"} method="post">
+  <form
+    action={~p"/admin/fetch_dishes"}
+    method="post"
+    class="flex flex-wrap items-center justify-center gap-2"
+  >
     <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-    <input type="date" name="date" class="rounded-lg border-gray-400 mr-2" />
+    <select name="canteen" class="rounded-lg border-gray-400">
+      <option value="all">All canteens</option>
+      <%= for canteen <- @canteens do %>
+        <option value={canteen.id}>{canteen.short_name}</option>
+      <% end %>
+    </select>
+    <input type="date" name="date" class="rounded-lg border-gray-400" />
     <.button>Fetch dishes</.button>
   </form>
 

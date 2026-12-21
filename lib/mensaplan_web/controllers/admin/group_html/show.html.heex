@@ -1,4 +1,6 @@
-<div class="mx-auto">
+<.flash_group flash={@flash} />
+
+<div class="mx-auto w-full max-w-3xl px-4">
   <.header>
     Group {@group.id}
     <:subtitle>This is a group record from your database.</:subtitle>
@@ -13,8 +15,94 @@
     <:item title="Name">{@group.name}</:item>
     <:item title="Avatar">{@group.avatar}</:item>
     <:item title="Server">{@group.server_id}</:item>
-    <:item title="Owner">{@group.owner_id}</:item>
+    <:item title="Owner">
+      <.link
+        :if={@group.owner}
+        href={~p"/admin/users/#{@group.owner_id}"}
+        class="text-blue-600 hover:underline"
+      >
+        {@group.owner.name} (#{@group.owner_id})
+      </.link>
+      <span :if={!@group.owner}>{@group.owner_id}</span>
+    </:item>
   </.list>
+
+  <div class="mt-10">
+    <.header>
+      Members ({length(@group.members)})
+      <:subtitle>Add or remove users from this group, or transfer ownership.</:subtitle>
+    </.header>
+
+    <.table id="group-members" rows={@group.members}>
+      <:col :let={member} label="Avatar"><.avatar user={member} /></:col>
+      <:col :let={member} label="Name">
+        <.link href={~p"/admin/users/#{member.id}"} class="text-blue-600 hover:underline">
+          {member.name}
+        </.link>
+      </:col>
+      <:col :let={member} label="Role">
+        <span
+          :if={member.id == @group.owner_id}
+          class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10"
+        >
+          Owner
+        </span>
+        <span
+          :if={member.id != @group.owner_id}
+          class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10"
+        >
+          Member
+        </span>
+      </:col>
+      <:action :let={member}>
+        <.link
+          :if={member.id != @group.owner_id}
+          href={~p"/admin/groups/#{@group}/members/#{member.id}/owner"}
+          method="post"
+          data-confirm={"Make #{member.name} the owner of #{@group.name}?"}
+        >
+          Make Owner
+        </.link>
+      </:action>
+      <:action :let={member}>
+        <.link
+          href={~p"/admin/groups/#{@group}/members/#{member.id}"}
+          method="delete"
+          data-confirm={
+            if length(@group.members) == 1 do
+              "Removing the last member will delete this group. Are you sure?"
+            else
+              "Remove #{member.name} from #{@group.name}?"
+            end
+          }
+        >
+          Remove
+        </.link>
+      </:action>
+    </.table>
+
+    <div class="mt-6">
+      <%= if Enum.any?(@available_users) do %>
+        <form
+          id="add-member-form"
+          action={~p"/admin/groups/#{@group}/members"}
+          method="post"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <select name="user_id" class="rounded-lg border-gray-400">
+            <option value="">Select user to add...</option>
+            <%= for user <- @available_users do %>
+              <option value={user.id}>{user.name} (ID: {user.id})</option>
+            <% end %>
+          </select>
+          <.button>Add member</.button>
+        </form>
+      <% else %>
+        <p class="text-sm text-gray-500">All users are already members of this group.</p>
+      <% end %>
+    </div>
+  </div>
 
   <.back navigate={~p"/admin/groups"}>Back to groups</.back>
 </div>

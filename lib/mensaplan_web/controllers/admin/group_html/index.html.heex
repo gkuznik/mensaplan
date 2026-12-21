@@ -1,3 +1,5 @@
+<.flash_group flash={@flash} />
+
 <div class="mx-auto">
   <.header>
     Listing Groups
@@ -12,7 +14,10 @@
     <:col :let={group} label="Name">{group.name}</:col>
     <:col :let={group} label="Avatar"><.avatar user={group} /></:col>
     <:col :let={group} label="Server">{group.server_id}</:col>
-    <:col :let={group} label="Owner">{group.owner_id}</:col>
+    <:col :let={group} label="Owner">
+      {if group.owner, do: "#{group.owner.name} (##{group.owner_id})", else: group.owner_id}
+    </:col>
+    <:col :let={group} label="Members">{length(group.members)}</:col>
     <:action :let={group}>
       <div class="sr-only">
         <.link navigate={~p"/admin/groups/#{group}"}>Show</.link>
