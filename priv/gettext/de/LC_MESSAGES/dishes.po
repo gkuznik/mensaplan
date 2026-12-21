@@ -11,87 +11,87 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:37
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Beilagen"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:34
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:46
 #, elixir-autogen, elixir-format
 msgid "Dessert (Glas)"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:46
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Fisch"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:22
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Fleisch"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:15
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Grill"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:43
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:55
 #, elixir-autogen, elixir-format
 msgid "Obst"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:9
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Pasta"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:12
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Pizza"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:40
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "Salat"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:52
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:64
 #, elixir-autogen, elixir-format
 msgid "Special"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:19
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Studitopf"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:49
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:61
 #, elixir-autogen, elixir-format
 msgid "Süßspeise"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:31
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Tagessupe, Brot, Obst"
 msgstr "Tagessuppe"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:28
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "Vegan"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:17
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Wok"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:25
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:37
 #, elixir-autogen, elixir-format
 msgid "Vegetarisch/fleischlos"
 msgstr ""
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:7
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "All"
 msgstr "Alle"

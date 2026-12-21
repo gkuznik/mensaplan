@@ -11,7 +11,7 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/mensaplan_web/components/core_components.ex:521
+#: lib/mensaplan_web/components/core_components.ex:625
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Optionen"
@@ -26,23 +26,23 @@ msgstr "Möchtest du diese Gruppe löschen?"
 msgid "Are you sure you want to kick this user?"
 msgstr "Möchtest du diesen Benutzer entfernen?"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:184
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to leave this group?"
 msgstr "Möchtest du diese Gruppe verlassen?"
 
-#: lib/mensaplan_web/components/core_components.ex:197
+#: lib/mensaplan_web/components/core_components.ex:301
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Verbindung wird wiederhergestellt"
 
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:45
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:174
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Avatar"
 msgstr "Profilbild"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:146
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:102
 #, elixir-autogen, elixir-format
 msgid "Clear Position"
 msgstr "Position löschen"
@@ -67,17 +67,17 @@ msgstr "Gruppe löschen"
 msgid "Dish"
 msgstr "Gericht"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:178
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:211
+#: lib/mensaplan_web/live/homepage/home_live.ex:217
 #, elixir-autogen, elixir-format
 msgid "Edit Group %{name}"
 msgstr "Gruppe %{name} bearbeiten"
 
-#: lib/mensaplan_web/components/core_components.ex:188
+#: lib/mensaplan_web/components/core_components.ex:292
 #, elixir-autogen, elixir-format
 msgid "Error!"
 msgstr "Fehler!"
@@ -87,7 +87,7 @@ msgstr "Fehler!"
 msgid "Generating..."
 msgstr "Wird generiert..."
 
-#: lib/mensaplan_web/components/core_components.ex:209
+#: lib/mensaplan_web/components/core_components.ex:313
 #, elixir-autogen, elixir-format
 msgid "Hang in there while we get back on track"
 msgstr "Einen Moment Geduld bitte"
@@ -97,7 +97,7 @@ msgstr "Einen Moment Geduld bitte"
 msgid "Kick"
 msgstr "Entfernen"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:186
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "Verlassen"
@@ -112,11 +112,11 @@ msgstr "Zum Eigentümer machen"
 msgid "Members"
 msgstr "Mitglieder"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:59
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:71
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:13
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:46
 #: lib/mensaplan_web/live/group/form_component.ex:20
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:175
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Name"
@@ -126,12 +126,12 @@ msgstr "Name"
 msgid "New Invite"
 msgstr "Neue Einladung"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:204
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:160
 #, elixir-autogen, elixir-format
 msgid "No dishes available today."
 msgstr "Heute keine Gerichte verfügbar."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:139
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Public"
 msgstr "Öffentlich"
@@ -147,27 +147,27 @@ msgstr "Änderungen speichern"
 msgid "Saving..."
 msgstr "Wird gespeichert..."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:151
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:107
 #, elixir-autogen, elixir-format
 msgid "Set Position"
 msgstr "Position setzen"
 
-#: lib/mensaplan_web/components/core_components.ex:204
+#: lib/mensaplan_web/components/core_components.ex:308
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Etwas ist schiefgelaufen!"
 
-#: lib/mensaplan_web/components/core_components.ex:187
+#: lib/mensaplan_web/components/core_components.ex:291
 #, elixir-autogen, elixir-format
 msgid "Success!"
 msgstr "Erfolgreich!"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:149
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Tip: Double click on the map to set your position."
 msgstr "Tipp: Doppelklicke auf die Karte um deine Position zu setzen"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:195
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:151
 #, elixir-autogen, elixir-format
 msgid "Today's Menu"
 msgstr "Heutiges Menü"
@@ -178,32 +178,32 @@ msgstr "Heutiges Menü"
 msgid "URL to Group Avatar"
 msgstr "Link zum Gruppenbild"
 
-#: lib/mensaplan_web/components/core_components.ex:192
+#: lib/mensaplan_web/components/core_components.ex:296
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Internet Verbindung verloren"
 
 #: lib/mensaplan_web/live/group/edit_form_component.ex:55
-#: lib/mensaplan_web/live/homepage/home_live.ex:153
-#: lib/mensaplan_web/live/homepage/home_live.ex:173
-#: lib/mensaplan_web/live/homepage/home_live.ex:188
+#: lib/mensaplan_web/live/homepage/home_live.ex:159
+#: lib/mensaplan_web/live/homepage/home_live.ex:179
+#: lib/mensaplan_web/live/homepage/home_live.ex:194
 #, elixir-autogen, elixir-format
 msgid "You are not the owner of this group"
 msgstr "DU bist nicht Eigentumer dieser Gruppe"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:159
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Your Groups"
 msgstr "Deine Gruppen"
 
-#: lib/mensaplan_web/components/core_components.ex:113
-#: lib/mensaplan_web/components/core_components.ex:167
+#: lib/mensaplan_web/components/core_components.ex:217
+#: lib/mensaplan_web/components/core_components.ex:271
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "Schließen"
 
 #: lib/mensaplan_web/live/group/form_component.ex:10
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:162
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "New Group"
 msgstr "Neue Gruppe"
@@ -218,12 +218,12 @@ msgstr "Jeder Einladungslink kann nur einmal verwendet werden"
 msgid "Are you sure you want to change the owner?"
 msgstr "Möchtest du diese Gruppe an jemand anderen übertragen?"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:138
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:94
 #, elixir-autogen, elixir-format
 msgid "Disappears in [minutes]"
 msgstr "Verschwindet in [Minuten]"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:9
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:11
 #: lib/mensaplan_web/controllers/page_controller.ex:9
 #, elixir-autogen, elixir-format
 msgid "About"
@@ -233,11 +233,6 @@ msgstr "Über"
 #, elixir-autogen, elixir-format
 msgid "About Mensaplan"
 msgstr "Über Mensaplan"
-
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:155
-#, elixir-autogen, elixir-format
-msgid "All icons in the mensa map are %{free_icons} used under %{license}"
-msgstr "Alle Icons in der Mensakarte sind %{free_icons} und werden unter %{license} verwendet"
 
 #: lib/mensaplan_web/controllers/page_html/join.html.heex:14
 #, elixir-autogen, elixir-format
@@ -249,7 +244,7 @@ msgstr "Möchtest du beitreten?"
 msgid "Find friends and food!"
 msgstr "Finde Freunde und Essen!"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:3
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:5
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Startseite"
@@ -264,7 +259,7 @@ msgstr "Wenn du nicht beitreten möchtest, kannst du das einfach ignorieren."
 msgid "Join Group"
 msgstr "Gruppe beitreten"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:42
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Abmelden"
@@ -280,7 +275,7 @@ msgstr "Positionen standardmäßig öffentlich machen"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:49
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:57
 #, elixir-autogen, elixir-format
 msgid "Sign In"
 msgstr "Anmelden"
@@ -290,37 +285,27 @@ msgstr "Anmelden"
 msgid "has invited you to the group"
 msgstr "hat dich eingeladen zur Gruppe"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:124
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Can I change my username?"
 msgstr "Kann ich meinen Benutzernamen ändern?"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:137
-#, elixir-autogen, elixir-format
-msgid "How can I report a bug or issue?"
-msgstr "Wie kann ich einen Fehler oder ein Problem melden?"
-
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:95
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:70
 #, elixir-autogen, elixir-format
 msgid "How can I set my position?"
 msgstr "Wie kann ich meine Position setzen?"
-
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:142
-#, elixir-autogen, elixir-format
-msgid "If you encounter any bugs or issues while using Mensaplan, please report them on %{link}. Please provide detailed information about the problem you are facing, including any error messages or screenshots if possible."
-msgstr "Wenn du während der Nutzung von Mensaplan auf Fehler oder Probleme stößt, melde sie bitte auf %{link}. Bitte gib detaillierte Informationen an, einschließlich Fehlermeldungen oder Screenshots, wenn möglich."
 
 #: lib/mensaplan_web/controllers/page_html/join.html.heex:2
 #, elixir-autogen, elixir-format
 msgid "Invitation"
 msgstr "Einladung"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:128
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:86
 #, elixir-autogen, elixir-format
 msgid "Mensaplan uses the name associated with your login method. If you log in via Discord, Mensaplan will use your Discord username. After you changed your username, please log out and log in again to update your name in Mensaplan."
 msgstr "Mensaplan verwendet den Namen, der mit deiner Anmelde-Methode verknüpft ist. Wenn du dich über Discord anmeldest, verwendet Mensaplan deinen Discord-Benutzernamen. Nachdem du deinen Benutzernamen geändert hast, melde dich bitte ab und wieder an, um deinen Namen in Mensaplan zu aktualisieren."
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:115
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Public positions allow you to connect with new people and potentially make new friends. You can discover other users who are also dining at TUM Mensa and reach out to them for a meal together. It's a great way to expand your social circle."
 msgstr "Öffentliche Positionen ermöglichen es dir, neue Leute kennenzulernen und neue Freunde zu finden. Du kannst andere Benutzer entdecken, die auch in der TUM Mensa essen und sie kontaktieren, um gemeinsam zu essen. Es ist eine großartige Möglichkeit, deinen Freundeskreis zu erweitern."
@@ -335,7 +320,7 @@ msgstr "Das angesagteste Tool in Garching, um Freunde in der TUM Mensa zu finden
 msgid "Version %{version}"
 msgstr "Version %{version}"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:108
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "What are public positions?"
 msgstr "Was sind öffentliche Positionen?"
@@ -345,51 +330,51 @@ msgstr "Was sind öffentliche Positionen?"
 msgid "mensa, mensaplan, tum, garching, friends, menu, lunch, food, canteen, university, students, social"
 msgstr "mensa, mensaplan, tum, garching, freunde, menü, mittagessen, essen, kantine, universität, studenten, sozial"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:99
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:71
 #, elixir-autogen, elixir-format
 msgid "To set your position on the map, double click on the place where you are. You can also first click the position to move the avatar and then use the \"Set Position\" button."
 msgstr "Um deine Position auf der Karte zu setzen, klicke einfach doppelt auf die Stelle, an der du dich befindest. Du kannst auch zuerst auf die Position klicken um den Avatar zu bewegen und dann den Button \"Position setzen\" verwenden."
 
-#: lib/mensaplan_web/controllers/dish_html/show.html.heex:23
+#: lib/mensaplan_web/controllers/dish_html/show.html.heex:32
 #: lib/mensaplan_web/live/dishes/dishes_component.ex:21
 #, elixir-autogen, elixir-format
 msgid "Price for students"
 msgstr "Preis für Studierende"
 
 #: lib/mensaplan_web/live/dishes/dishes_component.ex:24
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:60
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Dishlikes"
 msgstr "Beliebheit"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:57
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:69
 #, elixir-autogen, elixir-format
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:72
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Apply"
 msgstr "Anwenden"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:62
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Cheapest"
 msgstr "Billig"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:6
-#: lib/mensaplan_web/live/dishes/dishes_live.ex:34
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:8
+#: lib/mensaplan_web/live/dishes/dishes_live.ex:39
 #, elixir-autogen, elixir-format
 msgid "Dishes"
 msgstr "Gerichte"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:65
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Most Expensive"
 msgstr "Teuer"
 
-#: lib/mensaplan_web/controllers/dish_html/show.html.heex:26
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:5
+#: lib/mensaplan_web/controllers/dish_html/show.html.heex:35
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Category"
 msgstr "Kategorie"
@@ -405,49 +390,49 @@ msgstr "Startseite"
 msgid "food cover"
 msgstr "Abdeckhaube"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:67
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Occurrences"
 msgstr "Häufigkeit"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:65
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:45
 #, elixir-autogen, elixir-format
 msgid "What is Mensaplan?"
 msgstr "Was ist Mensaplan?"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:86
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "Mensaplan offers real-time positioning, displays today's dishes, and provides long-term analytics about dish popularity. Whether you're looking for a lunch buddy or deciding what to eat, Mensaplan has got you covered."
 msgstr "Mensaplan bietet Positionsupdates in Echtzeit, zeigt die aktuellen Gerichte an und ermöglicht langfristige Statistiken über die Beliebtheit von Gerichten. Egal ob du nach einem Lunch-Buddy suchst oder noch überlegst was du essen willst, Mensaplan hilft dir dabei."
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:82
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Why Mensaplan?"
 msgstr "Warum Mensaplan?"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:112
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "By default, positions on Mensaplan are only visible to users you share a group with. Public positions, on the other hand, are visible to all users, including anonymous visitors."
 msgstr "Standardmäßig sind Positionen auf Mensaplan nur für Benutzer sichtbar, mit denen du eine Gruppe teilst. Öffentliche Positionen hingegen sind für alle Benutzer sichtbar, einschließlich anonymer Besucher. "
 
-#: lib/mensaplan_web/controllers/dish_html/show.html.heex:12
+#: lib/mensaplan_web/controllers/dish_html/show.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Show dates"
 msgstr "Daten anzeigen"
 
-#: lib/mensaplan_web/controllers/dish_html/show.html.heex:5
+#: lib/mensaplan_web/controllers/dish_html/show.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "This dish was offered one time."
 msgid_plural "This dish was offered %{count} times."
 msgstr[0] "Dieses Gericht wurde bisher einmal angeboten."
 msgstr[1] "Dieses Gericht wurde bisher %{count}-mal angeboten."
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:70
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Mensaplan is your ultimate tool for finding friends and food at the %{tumensa} in Garching. Our platform connects TUM students in real-time, helping you locate your friends and discover today's dishes. Originally a private Discord bot, it is now accessible to everyone."
 msgstr "Mensaplan ist dein ultimatives Tool, um Freunde zu treffen und Essen in der %{tumensa} in Garching zu entdecken. Unsere Plattform verbindet TUM-Studenten in Echtzeit und hilft dir dabei, die heutigen Gerichte zu erkunden. Ursprünglich ein privater Discord Bot, ist es jetzt für alle zugänglich."
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:46
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "What is the TU Mensa?"
 msgstr "Was ist die TU Mensa?"
@@ -457,12 +442,12 @@ msgstr "Was ist die TU Mensa?"
 msgid "Students eating in the Mensa at TUM Garching campus"
 msgstr "Studierende essen in der Mensa am TUM Campus Garching"
 
-#: lib/mensaplan_web/controllers/page_html/about.html.heex:51
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "The TU Mensa this website refers to is the main cafeteria at the Technical University of Munich's Garching campus. With a capacity of 2,000 seats, it serves over 7,300 meals daily. Built after award winning plans by %{meck}, it replaced the old Mensa after three years of construction in %{sept2019}."
 msgstr "Die TU Mensa, auf die sich diese Website bezieht, ist die Mensa der Technischen Universität München auf dem Campus Garching. In den Räumen mit ca. 2000 Sitzplätzen können täglich 7.300 Essen ausgegeben werden. Gebaut nach den preisgekrönten Plänen von %{meck}, ersetzte es nach dreijähriger Bauzeit im %{sept2019} die alte Mensa."
 
-#: lib/mensaplan_web/controllers/dish_controller.ex:14
+#: lib/mensaplan_web/controllers/dish_controller.ex:17
 #, elixir-autogen, elixir-format
 msgid "Find out when %{name} was served in the TUM Mensa."
 msgstr "Finde heraus, wann %{name} in der TUM Mensa serviert wurde."
@@ -472,12 +457,33 @@ msgstr "Finde heraus, wann %{name} in der TUM Mensa serviert wurde."
 msgid "Learn more about Mensaplan, the helper for the TUM Mensa."
 msgstr "Lerne mehr über Mensaplan, den Helfer für die TUM Mensa."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:8
+#: lib/mensaplan_web/components/core_components.ex:80
+#: lib/mensaplan_web/controllers/dish_html/show.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Canteen"
 msgstr "Mensa"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:60
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Top down view of %{canteen}"
 msgstr "Grundriss %{canteen}"
+
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:91
+#, elixir-autogen, elixir-format
+msgid "How can I report a bug or suggest a feature?"
+msgstr "Wie kann ich einen Fehler melden oder ein Feature vorschlagen?"
+
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:93
+#, elixir-autogen, elixir-format
+msgid "If you encounter a bug, have an idea for a new feature, or want to share feedback, please open an issue on %{link}. For bugs, please include details such as error messages or screenshots if possible."
+msgstr "Wenn du auf einen Fehler stößt, eine Idee für ein neues Feature hast oder Feedback teilen möchtest, erstelle bitte ein Issue auf %{link}. Bei Fehlern füge nach Möglichkeit Details wie Fehlermeldungen oder Screenshots hinzu."
+
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:65
+#, elixir-autogen, elixir-format
+msgid "In a world of rotating menus and high-stakes lunch decisions, one invention separates the legendary from the regrettable: the Dishlike™. Born out of rigorous lunchtime research at TUM Garching, the Dishlike™ is our proprietary, peer-reviewed metric for quantifying a meal's excellence. With a single click, every TUM student becomes a Michelin-level food critic. It's fast, it's democratic, and it's the only thing standing between you and a disappointing Tuesday lunch!"
+msgstr "In einer Welt voller wechselnder Speisepläne und folgenschwerer Mittagsentscheidungen trennt eine Erfindung das Legendäre vom Bedauerlichen: das Dishlike™. Entstanden aus intensiver Mittagspausen-Forschung an der TUM Garching, ist das Dishlike™ unsere eigene, peer-reviewte Metrik zur Quantifizierung der Essensexzellenz. Mit einem einzigen Klick wird jeder TUM-Studierende zum Restaurantkritiker auf Michelin-Niveau. Es ist schnell, es ist demokratisch und es ist das Einzige, was zwischen dir und einem enttäuschenden Dienstagmittagsessen steht!"
+
+#: lib/mensaplan_web/controllers/page_html/about.html.heex:64
+#, elixir-autogen, elixir-format
+msgid "What is a Dishlike™?"
+msgstr "Was ist ein Dishlike™?"

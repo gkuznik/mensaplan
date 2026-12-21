@@ -106,7 +106,7 @@ msgstr "muss gleich %{number} sein"
 msgid "Failed to update settings."
 msgstr "Einstellungen konnten nicht aktualisiert werden."
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:215
+#: lib/mensaplan_web/live/homepage/home_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "Group not found"
 msgstr "Gruppe nicht gefunden"
@@ -118,7 +118,7 @@ msgid "Invalid invitation link. Please ask for a new one."
 msgstr "Ungültiger Einladungslink. Bitte frag nach einem neuen."
 
 #: lib/mensaplan_web/access_control.ex:13
-#: lib/mensaplan_web/access_control.ex:24
+#: lib/mensaplan_web/access_control.ex:27
 #, elixir-autogen, elixir-format
 msgid "Please login to access this page."
 msgstr "Bitte melde dich an, um auf diese Seite zuzugreifen."

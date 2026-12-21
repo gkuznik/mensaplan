@@ -1,162 +1,99 @@
-<div class="relative">
+<header class="relative">
   <img
     src={Mensaplan.Helpers.proxy_image("/images/tumensa-people.jpg", "width=1200")}
     alt={gettext("Students eating in the Mensa at TUM Garching campus")}
-    class="w-full h-[30vh] object-cover object-bottom filter brightness-50 text-white bg-black"
+    class="w-full h-[30vh] object-cover object-bottom brightness-50 text-white bg-black"
   />
   <div class="absolute inset-0 flex flex-col items-center justify-center text-white drop-shadow-md">
     <h1 class="text-3xl font-bold mb-1">{gettext("About Mensaplan")}</h1>
-    <h2 class="text-2xl">{gettext("Find friends and food!")}</h2>
+    <p class="text-2xl">{gettext("Find friends and food!")}</p>
   </div>
   <a
     target="_blank"
+    rel="noopener noreferrer"
     href="https://mediatum.ub.tum.de/1519393?show_id=1519384"
-    class="absolute bottom-0 right-0 bg-black/50 text-white text-xs p-1"
+    class="absolute bottom-0 right-0 bg-black/50 text-white text-xs p-1 hover:underline"
   >
     © Andreas Heddergott / TU Muenchen
   </a>
-</div>
-
-<style>
-   #about p a {
-      color: rgb(37 99 235);
-   }
-
-  #about p a:hover {
-      color: rgb(29 78 216);
-      text-decoration: underline;
-   }
-
-   #about h2 {
-      font-size: 1.125rem;
-      line-height: 1.75rem;
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-   }
-</style>
+</header>
 
 <main
   id="about"
-  class="container mx-auto px-6 py-4 text-lg space-y-4 leading-6"
+  class="container mx-auto px-6 py-6 space-y-6"
   itemscope
   itemtype="https://schema.org/FAQPage"
 >
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("What is the TU Mensa?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {raw(
-          gettext(
-            "The TU Mensa this website refers to is the main cafeteria at the Technical University of Munich's Garching campus. With a capacity of 2,000 seats, it serves over 7,300 meals daily. Built after award winning plans by %{meck}, it replaced the old Mensa after three years of construction in %{sept2019}.",
-            meck:
-              "<a target='_blank' href='https://www.meck-architekten.de/projekte/id/2019-mensa-campus-garching/'>meck architekten</a>",
-            sept2019:
-              "<a target='_blank' href='https://www.tum.de/aktuelles/alle-meldungen/pressemitteilungen/detail/35678'>September 2019</a>"
+  <.faq_item question={gettext("What is the TU Mensa?")}>
+    {raw(
+      gettext(
+        "The TU Mensa this website refers to is the main cafeteria at the Technical University of Munich's Garching campus. With a capacity of 2,000 seats, it serves over 7,300 meals daily. Built after award winning plans by %{meck}, it replaced the old Mensa after three years of construction in %{sept2019}.",
+        meck:
+          external_link(
+            "https://www.meck-architekten.de/projekte/id/2019-mensa-campus-garching/",
+            "meck architekten"
+          ),
+        sept2019:
+          external_link(
+            "https://www.tum.de/aktuelles/alle-meldungen/pressemitteilungen/detail/35678",
+            "September 2019"
           )
-        )}
-      </p>
-    </div>
-  </div>
+      )
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("What is Mensaplan?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {raw(
-          gettext(
-            "Mensaplan is your ultimate tool for finding friends and food at the %{tumensa} in Garching. Our platform connects TUM students in real-time, helping you locate your friends and discover today's dishes. Originally a private Discord bot, it is now accessible to everyone.",
-            tumensa:
-              "<a target='_blank' href='https://www.studierendenwerk-muenchen-oberbayern.de/mensa/standorte-und-oeffnungszeiten/garching/'> TUM Mensa </a>"
+  <.faq_item question={gettext("What is Mensaplan?")}>
+    {raw(
+      gettext(
+        "Mensaplan is your ultimate tool for finding friends and food at the %{tumensa} in Garching. Our platform connects TUM students in real-time, helping you locate your friends and discover today's dishes. Originally a private Discord bot, it is now accessible to everyone.",
+        tumensa:
+          external_link(
+            "https://www.studierendenwerk-muenchen-oberbayern.de/mensa/standorte-und-oeffnungszeiten/garching/",
+            "TUM Mensa"
           )
-        )}
-      </p>
-    </div>
-  </div>
+      )
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("Why Mensaplan?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {gettext(
-          "Mensaplan offers real-time positioning, displays today's dishes, and provides long-term analytics about dish popularity. Whether you're looking for a lunch buddy or deciding what to eat, Mensaplan has got you covered."
-        )}
-      </p>
-    </div>
-  </div>
+  <.faq_item question={gettext("Why Mensaplan?")}>
+    {gettext(
+      "Mensaplan offers real-time positioning, displays today's dishes, and provides long-term analytics about dish popularity. Whether you're looking for a lunch buddy or deciding what to eat, Mensaplan has got you covered."
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("How can I set my position?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {gettext(
-          "To set your position on the map, double click on the place where you are. You can also first click the position to move the avatar and then use the \"Set Position\" button."
-        )}
-      </p>
-    </div>
-  </div>
+  <.faq_item question={gettext("What is a Dishlike™?")}>
+    {gettext(
+      "In a world of rotating menus and high-stakes lunch decisions, one invention separates the legendary from the regrettable: the Dishlike™. Born out of rigorous lunchtime research at TUM Garching, the Dishlike™ is our proprietary, peer-reviewed metric for quantifying a meal's excellence. With a single click, every TUM student becomes a Michelin-level food critic. It's fast, it's democratic, and it's the only thing standing between you and a disappointing Tuesday lunch!"
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("What are public positions?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {gettext(
-          "By default, positions on Mensaplan are only visible to users you share a group with. Public positions, on the other hand, are visible to all users, including anonymous visitors."
-        )}<br />
-        {gettext(
-          "Public positions allow you to connect with new people and potentially make new friends. You can discover other users who are also dining at TUM Mensa and reach out to them for a meal together. It's a great way to expand your social circle."
-        )}
-      </p>
-    </div>
-  </div>
+  <.faq_item question={gettext("How can I set my position?")}>
+    {gettext(
+      "To set your position on the map, double click on the place where you are. You can also first click the position to move the avatar and then use the \"Set Position\" button."
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("Can I change my username?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {gettext(
-          "Mensaplan uses the name associated with your login method. If you log in via Discord, Mensaplan will use your Discord username. After you changed your username, please log out and log in again to update your name in Mensaplan."
-        )}
-      </p>
-    </div>
-  </div>
+  <.faq_item question={gettext("What are public positions?")}>
+    {gettext(
+      "By default, positions on Mensaplan are only visible to users you share a group with. Public positions, on the other hand, are visible to all users, including anonymous visitors."
+    )}<br />
+    {gettext(
+      "Public positions allow you to connect with new people and potentially make new friends. You can discover other users who are also dining at TUM Mensa and reach out to them for a meal together. It's a great way to expand your social circle."
+    )}
+  </.faq_item>
 
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">
-      {gettext("How can I report a bug or issue?")}
-    </h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <p itemprop="text">
-        {raw(
-          gettext(
-            "If you encounter any bugs or issues while using Mensaplan, please report them on %{link}. Please provide detailed information about the problem you are facing, including any error messages or screenshots if possible.",
-            link:
-              "<a target='_blank' href='https://github.com/Friendly-Banana/mensaplan/issues'>GitHub</a>"
-          )
-        )}
-      </p>
-    </div>
-  </div>
+  <.faq_item question={gettext("Can I change my username?")}>
+    {gettext(
+      "Mensaplan uses the name associated with your login method. If you log in via Discord, Mensaplan will use your Discord username. After you changed your username, please log out and log in again to update your name in Mensaplan."
+    )}
+  </.faq_item>
+
+  <.faq_item question={gettext("How can I report a bug or suggest a feature?")}>
+    {raw(
+      gettext(
+        "If you encounter a bug, have an idea for a new feature, or want to share feedback, please open an issue on %{link}. For bugs, please include details such as error messages or screenshots if possible.",
+        link: external_link("https://github.com/gkuznik/mensaplan/issues", "GitHub")
+      )
+    )}
+  </.faq_item>
 </main>
-
-<small class="text-gray-500 text-center">
-  {raw(
-    gettext("All icons in the mensa map are %{free_icons} used under %{license}",
-      free_icons:
-        "<a target='_blank' href='https://github.com/free-icons/free-icons'> Free Icons </a>",
-      license:
-        "<a target='_blank' href='https://creativecommons.org/licenses/by/4.0/'> CC BY 4.0 </a>"
-    )
-  )}
-</small>
