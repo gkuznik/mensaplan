@@ -43,48 +43,48 @@ msgstr "sind immer noch mit diesem Eintrag verbunden"
 
 msgid "should have %{count} item(s)"
 msgid_plural "should have %{count} item(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte %{count} Eintrag haben"
+msgstr[1] "sollte %{count} Einträge haben"
 
 msgid "should be %{count} character(s)"
 msgid_plural "should be %{count} character(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte %{count} Zeichen lang sein"
+msgstr[1] "sollte %{count} Zeichen lang sein"
 
 msgid "should be %{count} byte(s)"
 msgid_plural "should be %{count} byte(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte %{count} Byte groß sein"
+msgstr[1] "sollte %{count} Bytes groß sein"
 
 msgid "should have at least %{count} item(s)"
 msgid_plural "should have at least %{count} item(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte mindestens %{count} Eintrag haben"
+msgstr[1] "sollte mindestens %{count} Einträge haben"
 
 msgid "should be at least %{count} character(s)"
 msgid_plural "should be at least %{count} character(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte mindestens %{count} Zeichen lang sein"
+msgstr[1] "sollte mindestens %{count} Zeichen lang sein"
 
 msgid "should be at least %{count} byte(s)"
 msgid_plural "should be at least %{count} byte(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte mindestens %{count} Byte groß sein"
+msgstr[1] "sollte mindestens %{count} Bytes groß sein"
 
 msgid "should have at most %{count} item(s)"
 msgid_plural "should have at most %{count} item(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte höchstens %{count} Eintrag haben"
+msgstr[1] "sollte höchstens %{count} Einträge haben"
 
 msgid "should be at most %{count} character(s)"
 msgid_plural "should be at most %{count} character(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte höchstens %{count} Zeichen lang sein"
+msgstr[1] "sollte höchstens %{count} Zeichen lang sein"
 
 msgid "should be at most %{count} byte(s)"
 msgid_plural "should be at most %{count} byte(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "sollte höchstens %{count} Byte groß sein"
+msgstr[1] "sollte höchstens %{count} Bytes groß sein"
 
 msgid "must be less than %{number}"
 msgstr "muss kleiner als %{number} sein"
@@ -106,7 +106,7 @@ msgstr "muss gleich %{number} sein"
 msgid "Failed to update settings."
 msgstr "Einstellungen konnten nicht aktualisiert werden."
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:221
+#: lib/mensaplan_web/live/homepage/home_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "Group not found"
 msgstr "Gruppe nicht gefunden"
@@ -117,8 +117,8 @@ msgstr "Gruppe nicht gefunden"
 msgid "Invalid invitation link. Please ask for a new one."
 msgstr "Ungültiger Einladungslink. Bitte frag nach einem neuen."
 
-#: lib/mensaplan_web/access_control.ex:13
-#: lib/mensaplan_web/access_control.ex:27
+#: lib/mensaplan_web/access_control.ex:12
+#: lib/mensaplan_web/access_control.ex:26
 #, elixir-autogen, elixir-format
 msgid "Please login to access this page."
 msgstr "Bitte melde dich an, um auf diese Seite zuzugreifen."

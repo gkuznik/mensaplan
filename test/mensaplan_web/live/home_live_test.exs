@@ -106,4 +106,59 @@ defmodule MensaplanWeb.HomeLiveTest do
     conn_admin = conn |> init_test_session(%{user: admin_user}) |> get(~p"/en")
     assert html_response(conn_admin, 200) =~ ~s(href="/admin")
   end
+
+  test "share position button is only shown to logged-in users with their own position data", %{
+    conn: conn
+  } do
+    other_user = user_fixture(%{name: "Other User"})
+
+    position_fixture(%{
+      owner_id: other_user.id,
+      public: true,
+      x: 11.0,
+      y: 22.0,
+      canteen: "mensa-garching"
+    })
+
+    # Logged-out users don't see the share button or preview modal
+    {:ok, anon_view, _html} = live(conn, ~p"/en")
+    refute has_element?(anon_view, "#share-position-btn")
+    refute has_element?(anon_view, "#share-position-modal")
+
+    # Logged-in user sees share button configured with their own position only
+    user = user_fixture(%{name: "Me User"})
+
+    position_fixture(%{
+      owner_id: user.id,
+      public: false,
+      x: 33.5,
+      y: 66.5,
+      canteen: "stucafe-garching"
+    })
+
+    conn_user = init_test_session(conn, %{user: user})
+    {:ok, view, html} = live(conn_user, ~p"/en")
+
+    assert has_element?(view, "#share-position-btn[phx-hook='SharePosition']")
+    assert has_element?(view, "#share-position-modal")
+
+    assert has_element?(
+             view,
+             "#share-position-btn[data-x='33.5'][data-y='66.5'][data-canteen='stucafe-garching']"
+           )
+
+    assert has_element?(view, "#share-position-btn[data-user-name='Me User']")
+    assert has_element?(view, "#share-position-btn[data-share-text*='See live position here:']")
+    assert has_element?(view, "#share-position-btn[data-image-tagline*='See live position at']")
+    assert html =~ "Share Position"
+
+    # German locale renders translated label
+    {:ok, de_view, de_html} = live(conn_user, ~p"/de")
+    assert de_html =~ "Position teilen"
+
+    assert has_element?(
+             de_view,
+             "#share-position-btn[data-share-text*='Live-Position hier ansehen:']"
+           )
+  end
 end

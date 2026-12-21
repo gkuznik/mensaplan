@@ -21,17 +21,17 @@ msgstr ""
 msgid "Group updated successfully"
 msgstr ""
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:156
+#: lib/mensaplan_web/live/homepage/home_live.ex:158
 #, elixir-autogen, elixir-format
 msgid "Owner changed"
 msgstr ""
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:117
+#: lib/mensaplan_web/live/homepage/home_live.ex:119
 #, elixir-autogen, elixir-format
 msgid "Position cleared"
 msgstr ""
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:140
+#: lib/mensaplan_web/live/homepage/home_live.ex:142
 #, elixir-autogen, elixir-format
 msgid "Position set"
 msgstr ""
