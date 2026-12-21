@@ -2,12 +2,15 @@ defmodule Mensaplan.Mensa.Dish do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias Mensaplan.Canteens
+
   schema "dishes" do
     field :name_de, :string
     field :name_en, :string
     field :fixed_price, :integer
     field :price_per_unit, :integer
     field :category, :string
+    field :canteen, :string, default: Canteens.default_id()
 
     has_many :dish_dates, Mensaplan.Mensa.DishDate
     has_many :likes, Mensaplan.Mensa.Like
@@ -20,7 +23,9 @@ defmodule Mensaplan.Mensa.Dish do
   @doc false
   def changeset(dish, attrs) do
     dish
-    |> cast(attrs, [:name_de, :name_en, :fixed_price, :price_per_unit, :category])
-    |> validate_required([:name_de, :fixed_price, :price_per_unit, :category])
+    |> cast(attrs, [:name_de, :name_en, :fixed_price, :price_per_unit, :category, :canteen])
+    |> validate_required([:name_de, :fixed_price, :price_per_unit, :category, :canteen])
+    |> validate_inclusion(:canteen, Canteens.ids())
+    |> unique_constraint([:canteen, :name_de])
   end
 end

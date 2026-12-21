@@ -82,12 +82,12 @@ defmodule Mensaplan.PositionsTest do
     test "create_position/1 stores a valid canteen and rejects unknown canteens" do
       user = AccountsFixtures.user_fixture()
 
-      assert {:ok, %Position{canteen: "stubistro-garching"}} =
+      assert {:ok, %Position{canteen: "stucafe-garching"}} =
                Positions.create_position(%{
                  x: 10.0,
                  y: 20.0,
                  owner_id: user.id,
-                 canteen: "stubistro-garching"
+                 canteen: "stucafe-garching"
                })
 
       assert {:error, %Ecto.Changeset{} = changeset} =

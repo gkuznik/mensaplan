@@ -1,6 +1,18 @@
 <.flash_group flash={@flash} />
 
-<form phx-change="apply" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+<.canteen_switcher
+  canteens={@canteens}
+  selected_canteen={@selected_canteen}
+  show_name
+  class="mt-4 mb-2"
+/>
+
+<form
+  id="dishes-filter-form"
+  phx-change="apply"
+  class="flex flex-wrap items-center justify-center gap-2 sm:gap-4"
+>
+  <input type="hidden" name="canteen" value={@selected_canteen.id} />
   <label>
     {gettext("Category")}
     <select name="category" class="border-gray-300 rounded-md shadow-sm ml-1">

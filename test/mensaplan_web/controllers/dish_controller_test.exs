@@ -4,10 +4,16 @@ defmodule MensaplanWeb.DishControllerTest do
   import Mensaplan.MensaFixtures
 
   describe "show dish" do
-    test "shows chosen dish", %{conn: conn} do
-      dish = dish_fixture()
+    test "shows chosen dish and canteen switcher with its canteen selected", %{conn: conn} do
+      dish = dish_fixture(%{canteen: "stucafe-garching"})
       conn = get(conn, ~p"/en/dishes/#{dish}")
-      assert html_response(conn, 200) =~ dish.name_en
+      html = html_response(conn, 200)
+
+      assert html =~ dish.name_en
+      assert html =~ "StuBistro Garching Boltzmannstraße 19"
+      assert html =~ ~s(id="canteen-tab-stucafe-garching")
+      assert html =~ ~s(href="/en/dishes?canteen=mensa-garching")
+      assert html =~ ~s(href="/en/dishes?canteen=stucafe-garching")
     end
   end
 end

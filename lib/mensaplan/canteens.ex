@@ -4,8 +4,8 @@ defmodule Mensaplan.Canteens do
 
   To add a new canteen:
   1. Place its floor plan image in `priv/static/images/`.
-  2. Add a `%Mensaplan.Canteens.Canteen{}` entry to `@canteens` below with a
-     short, uniform kebab-case `id` (e.g. `"mensa-arcisstr"`).
+  2. Add a `%Mensaplan.Canteens.Canteen{}` entry to `@canteens` below with its
+     TUM eat-api canteen ID (e.g. `"mensa-arcisstr"`).
   """
 
   alias Mensaplan.Canteens.Canteen
@@ -19,7 +19,7 @@ defmodule Mensaplan.Canteens do
       image: "/images/og.svg"
     },
     %Canteen{
-      id: "stubistro-garching",
+      id: "stucafe-garching",
       name: "StuBistro Garching Boltzmannstraße 19",
       short_name: "StuBistro Garching",
       floor: "EG",

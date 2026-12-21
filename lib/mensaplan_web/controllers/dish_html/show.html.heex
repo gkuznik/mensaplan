@@ -1,4 +1,10 @@
 <div class="container mx-auto px-6 py-4 text-lg space-y-4 leading-6">
+  <.canteen_switcher
+    canteens={@canteens}
+    selected_canteen={@selected_canteen}
+    href_fn={fn canteen -> "/#{@locale}/dishes?canteen=#{canteen.id}" end}
+  />
+
   <.header>
     <span>{@page_title}</span>
     <:subtitle>
@@ -20,6 +26,9 @@
   </.header>
 
   <.list>
+    <:item title={gettext("Canteen")}>
+      {@selected_canteen.name}
+    </:item>
     <:item title={gettext("Price for students")}>
       {Mensaplan.Helpers.price(@dish)}
     </:item>

@@ -3,29 +3,57 @@ defmodule MensaplanWeb.HomeLiveTest do
 
   import Phoenix.LiveViewTest
   import Mensaplan.AccountsFixtures
+  import Mensaplan.Helpers
+  import Mensaplan.MensaFixtures
   import Mensaplan.PositionsFixtures
 
-  test "swaps between canteens and filters positions per canteen", %{conn: conn} do
+  alias Mensaplan.Mensa
+
+  test "swaps between canteens and filters positions and today's dishes per canteen", %{
+    conn: conn
+  } do
     mensa_user = user_fixture(%{name: "Mensa Person"})
     bistro_user = user_fixture(%{name: "Bistro Person"})
 
     position_fixture(%{owner_id: mensa_user.id, public: true, canteen: "mensa-garching"})
-    position_fixture(%{owner_id: bistro_user.id, public: true, canteen: "stubistro-garching"})
+    position_fixture(%{owner_id: bistro_user.id, public: true, canteen: "stucafe-garching"})
+
+    mensa_dish =
+      dish_fixture(%{
+        name_de: "Mensa Pasta",
+        name_en: "Mensa Pasta",
+        canteen: "mensa-garching"
+      })
+
+    bistro_dish =
+      dish_fixture(%{
+        name_de: "Bistro Burger",
+        name_en: "Bistro Burger",
+        canteen: "stucafe-garching"
+      })
+
+    today = DateTime.to_date(local_now())
+    Mensa.add_date_to_dish!(mensa_dish, today)
+    Mensa.add_date_to_dish!(bistro_dish, today)
 
     {:ok, view, html} = live(conn, ~p"/en")
 
     assert html =~ "/images/og.svg"
     assert html =~ "Mensa Garching"
+    assert html =~ "Mensa Pasta"
+    refute html =~ "Bistro Burger"
     assert has_element?(view, "#positions-#{mensa_user.id}")
     refute has_element?(view, "#positions-#{bistro_user.id}")
 
     html =
       view
-      |> element("#canteen-tab-stubistro-garching")
+      |> element("#canteen-tab-stucafe-garching")
       |> render_click()
 
     assert html =~ "/images/eg.svg"
     assert html =~ "StuBistro Garching Boltzmannstraße 19"
+    assert html =~ "Bistro Burger"
+    refute html =~ "Mensa Pasta"
     assert has_element?(view, "#positions-#{bistro_user.id}")
     refute has_element?(view, "#positions-#{mensa_user.id}")
   end
@@ -33,7 +61,7 @@ defmodule MensaplanWeb.HomeLiveTest do
   test "logged-in user defaults to their active position canteen and can save in another canteen",
        %{conn: conn} do
     user = user_fixture(%{name: "Active User"})
-    position_fixture(%{owner_id: user.id, public: true, canteen: "stubistro-garching"})
+    position_fixture(%{owner_id: user.id, public: true, canteen: "stucafe-garching"})
 
     conn = init_test_session(conn, %{user: user})
     {:ok, view, html} = live(conn, ~p"/en")

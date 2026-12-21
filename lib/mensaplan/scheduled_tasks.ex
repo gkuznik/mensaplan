@@ -3,8 +3,11 @@ defmodule Mensaplan.Periodically do
 
   import Ecto.Query, warn: false
   import Mensaplan.Helpers
+  alias Mensaplan.Canteens
   alias Mensaplan.Mensa
+  alias Mensaplan.Canteens
   alias Mensaplan.Mensa.Dish
+  alias Mensaplan.Canteens
   alias Mensaplan.Mensa.DishDate
   alias Mensaplan.Positions.Position
   alias Mensaplan.Repo
@@ -66,28 +69,51 @@ defmodule Mensaplan.Periodically do
   end
 
   def fetch_dishes(date) do
+    results =
+      Enum.map(Canteens.ids(), fn canteen_id ->
+        {canteen_id, fetch_dishes_for_canteen(date, canteen_id)}
+      end)
+
+    messages =
+      Enum.map_join(results, " | ", fn {canteen_id, {_status, msg}} ->
+        "#{canteen_id}: #{msg}"
+      end)
+
+    if Enum.any?(results, fn {_canteen_id, {status, _msg}} -> status == :error end) do
+      {:error, messages}
+    else
+      {:ok, messages}
+    end
+  end
+
+  def fetch_dishes_for_canteen(date, canteen_id) do
     {year, week_number} = Date.to_erl(date) |> :calendar.iso_week_number()
     week_number = Integer.to_string(week_number, 10) |> String.pad_leading(2, "0")
-    Logger.info("Fetching dishes for week #{week_number}...")
+    Logger.info("Fetching dishes for #{canteen_id} week #{week_number}...")
 
     with {:ok, response} <-
-           Req.get("https://tum-dev.github.io/eat-api/mensa-garching/#{year}/#{week_number}.json"),
+           Req.get("https://tum-dev.github.io/eat-api/#{canteen_id}/#{year}/#{week_number}.json"),
          200 <- response.status,
          days when is_list(days) <- response.body["days"],
          {:ok, response_en} <-
            Req.get(
-             "https://tum-dev.github.io/eat-api/en/mensa-garching/#{year}/#{week_number}.json"
+             "https://tum-dev.github.io/eat-api/en/#{canteen_id}/#{year}/#{week_number}.json"
            ),
          200 <- response_en.status,
          days_en when is_list(days_en) <- response_en.body["days"] do
       for day_de <- days do
-        date = %DishDate{date: Date.from_iso8601!(day_de["date"])}
+        dish_date = %DishDate{date: Date.from_iso8601!(day_de["date"])}
         day_en = Enum.find(days_en, fn day -> day["date"] == day_de["date"] end)
+        dishes_en = (day_en && day_en["dishes"]) || []
 
-        for {dish_de, dish_en} <- Enum.zip(day_de["dishes"], day_en["dishes"]) do
-          dish = Mensa.get_dish_by_name(dish_de["name"]) || create_dish(dish_de, dish_en)
+        for {dish_de, dish_en} <- Enum.zip(day_de["dishes"], dishes_en) do
+          name_de = String.trim(dish_de["name"])
 
-          Map.put(date, :dish_id, dish.id)
+          dish =
+            Mensa.get_dish_by_name(name_de, canteen_id) ||
+              create_dish(dish_de, dish_en, canteen_id)
+
+          Map.put(dish_date, :dish_id, dish.id)
           |> Repo.insert!(on_conflict: :nothing)
         end
       end
@@ -95,23 +121,24 @@ defmodule Mensaplan.Periodically do
       {:ok, "Fetched #{Enum.count(days)} days with dishes."}
     else
       {:error, reason} ->
-        {:error, "Fetching dishes failed: #{reason}"}
+        {:error, "Fetching dishes failed: #{inspect(reason)}"}
 
       x ->
         {:ok,
-         "Couldn't find data, mensa is probably closed today: #{x}, https://tum-dev.github.io/eat-api/mensa-garching/#{year}/#{week_number}.json"}
+         "Couldn't find data, canteen is probably closed today: #{x}, https://tum-dev.github.io/eat-api/#{canteen_id}/#{year}/#{week_number}.json"}
     end
   end
 
-  def create_dish(dish, dish_en) do
+  def create_dish(dish, dish_en, canteen_id \\ Canteens.default_id()) do
     price = dish["prices"]["students"]
 
     %Dish{
       name_de: String.trim(dish["name"]),
       name_en: String.trim(dish_en["name"]),
-      fixed_price: round(price["base_price"] * 100),
-      price_per_unit: round(price["price_per_unit"] * 100),
-      category: dish["dish_type"]
+      fixed_price: round((price["base_price"] || 0) * 100),
+      price_per_unit: round((price["price_per_unit"] || 0) * 100),
+      category: dish["dish_type"],
+      canteen: canteen_id
     }
     |> Mensa.change_dish()
     |> Repo.insert!()

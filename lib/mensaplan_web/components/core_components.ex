@@ -57,6 +57,110 @@ defmodule MensaplanWeb.CoreComponents do
   end
 
   @doc """
+  Renders a canteen switcher tab bar.
+
+  When `href_fn` is provided, each tab renders as a link to `href_fn.(canteen)`.
+  Otherwise, each tab renders as a button triggering `phx-click={@on_select}` with
+  `phx-value-canteen={canteen.id}`.
+  """
+  attr :canteens, :list, required: true
+  attr :selected_canteen, :map, required: true
+  attr :counts, :map, default: %{}
+  attr :on_select, :string, default: "select_canteen"
+  attr :href_fn, :any, default: nil
+  attr :show_name, :boolean, default: false
+  attr :class, :string, default: ""
+
+  def canteen_switcher(assigns) do
+    ~H"""
+    <div class={@class}>
+      <div
+        class="flex flex-wrap items-center justify-center gap-2 mb-3"
+        role="tablist"
+        aria-label={gettext("Canteen")}
+      >
+        <%= for canteen <- @canteens do %>
+          <% active = canteen.id == @selected_canteen.id %>
+          <% count = Map.get(@counts, canteen.id, 0) %>
+          <% tab_classes = [
+            "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 border",
+            if(active,
+              do: "bg-blue-600 text-white border-blue-600 shadow-sm",
+              else: "bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200"
+            )
+          ] %>
+          <%= if @href_fn do %>
+            <.link
+              href={@href_fn.(canteen)}
+              role="tab"
+              id={"canteen-tab-#{canteen.id}"}
+              aria-selected={to_string(active)}
+              title={canteen.name}
+              class={tab_classes}
+            >
+              <span
+                :if={canteen.floor}
+                class={[
+                  "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide",
+                  if(active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
+                ]}
+              >
+                {canteen.floor}
+              </span>
+              <span>{canteen.short_name}</span>
+              <span
+                :if={count > 0}
+                class={[
+                  "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold",
+                  if(active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
+                ]}
+              >
+                {count}
+              </span>
+            </.link>
+          <% else %>
+            <button
+              type="button"
+              role="tab"
+              id={"canteen-tab-#{canteen.id}"}
+              aria-selected={to_string(active)}
+              title={canteen.name}
+              phx-click={@on_select}
+              phx-value-canteen={canteen.id}
+              class={tab_classes}
+            >
+              <span
+                :if={canteen.floor}
+                class={[
+                  "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide",
+                  if(active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
+                ]}
+              >
+                {canteen.floor}
+              </span>
+              <span>{canteen.short_name}</span>
+              <span
+                :if={count > 0}
+                class={[
+                  "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold",
+                  if(active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
+                ]}
+              >
+                {count}
+              </span>
+            </button>
+          <% end %>
+        <% end %>
+      </div>
+
+      <p :if={@show_name} class="text-center text-xs text-gray-500 mb-2">
+        {@selected_canteen.name}
+      </p>
+    </div>
+    """
+  end
+
+  @doc """
   Renders a modal.
 
   ## Examples

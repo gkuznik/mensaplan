@@ -52,16 +52,53 @@ defmodule Mensaplan.MensaTest do
       assert disliked[:user_likes] < 0
     end
 
-    test "list_todays_dishes/1 returns all dishes for today" do
+    test "list_todays_dishes/2 returns today's dishes scoped by canteen" do
       user = AccountsFixtures.user_fixture()
-      today = dish_fixture()
-      yesterday = dish_fixture()
-      tomorrow = dish_fixture()
-      Mensa.add_date_to_dish!(today, DateTime.to_date(local_now()))
+      today_mensa = dish_fixture(%{canteen: "mensa-garching"})
+      today_bistro = dish_fixture(%{canteen: "stucafe-garching"})
+      yesterday = dish_fixture(%{canteen: "mensa-garching"})
+      tomorrow = dish_fixture(%{canteen: "mensa-garching"})
+      today = DateTime.to_date(local_now())
+
+      Mensa.add_date_to_dish!(today_mensa, today)
+      Mensa.add_date_to_dish!(today_bistro, today)
       Mensa.add_date_to_dish!(yesterday, Date.add(local_now(), -1))
       Mensa.add_date_to_dish!(tomorrow, Date.add(local_now(), 1))
-      d = hd(Mensa.list_todays_dishes(user))
-      assert d.id == today.id
+
+      assert [%{id: mensa_id}] = Mensa.list_todays_dishes(user, "mensa-garching")
+      assert mensa_id == today_mensa.id
+
+      assert [%{id: bistro_id}] = Mensa.list_todays_dishes(user, "stucafe-garching")
+      assert bistro_id == today_bistro.id
+    end
+
+    test "create_dish/1 scopes uniqueness by canteen and validates canteen id" do
+      base_attrs = %{
+        category: "Vegan",
+        name_de: "Shared Dish Name",
+        name_en: "Shared Dish Name",
+        fixed_price: 100,
+        price_per_unit: 0
+      }
+
+      assert {:ok, %Dish{canteen: "mensa-garching"} = d1} =
+               Mensa.create_dish(Map.put(base_attrs, :canteen, "mensa-garching"))
+
+      assert {:ok, %Dish{canteen: "stucafe-garching"} = d2} =
+               Mensa.create_dish(Map.put(base_attrs, :canteen, "stucafe-garching"))
+
+      assert Mensa.get_dish_by_name("Shared Dish Name", "mensa-garching").id == d1.id
+      assert Mensa.get_dish_by_name("Shared Dish Name", "stucafe-garching").id == d2.id
+
+      assert {:error, %Ecto.Changeset{} = dup_changeset} =
+               Mensa.create_dish(Map.put(base_attrs, :canteen, "mensa-garching"))
+
+      assert %{canteen: [_]} = errors_on(dup_changeset)
+
+      assert {:error, %Ecto.Changeset{} = invalid_canteen} =
+               Mensa.create_dish(Map.put(base_attrs, :canteen, "unknown-canteen"))
+
+      assert %{canteen: [_]} = errors_on(invalid_canteen)
     end
 
     test "get_dish!/1 returns the dish with given id" do

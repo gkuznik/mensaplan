@@ -21,18 +21,14 @@ defmodule MensaplanWeb.HomeLive do
     user = session["user"]
     socket = assign(socket, user: user, canteens: Canteens.all())
 
-    dishes = Mensa.list_todays_dishes(user)
-
-    socket =
-      stream(socket, :dishes, dishes)
-      |> assign(:any_dishes, Enum.any?(dishes))
-
     if user do
       Phoenix.PubSub.subscribe(Mensaplan.PubSub, "groups")
       existing_pos = Positions.get_position_of_user(user)
 
       selected_canteen =
         (existing_pos && Canteens.get(existing_pos.canteen)) || Canteens.default()
+
+      dishes = Mensa.list_todays_dishes(user, selected_canteen.id)
 
       pos = existing_pos || %Position{canteen: selected_canteen.id}
       pos = Map.put(pos, :public, user.default_public)
@@ -46,14 +42,17 @@ defmodule MensaplanWeb.HomeLive do
           form: to_form(Ecto.Changeset.change(pos)),
           selected_canteen: selected_canteen,
           all_positions: all_positions,
-          canteen_counts: count_by_canteen(all_positions)
+          canteen_counts: count_by_canteen(all_positions),
+          any_dishes: Enum.any?(dishes)
         )
+        |> stream(:dishes, dishes)
         |> stream(:groups, Mensaplan.Repo.preload(user, [:groups]).groups)
         |> stream(:positions, positions_for_canteen(all_positions, selected_canteen.id))
 
       {:ok, socket}
     else
       selected_canteen = Canteens.default()
+      dishes = Mensa.list_todays_dishes(user, selected_canteen.id)
       visible_positions = Positions.get_public_positions()
       all_positions = Map.new(visible_positions, &{&1.id, &1})
 
@@ -62,8 +61,10 @@ defmodule MensaplanWeb.HomeLive do
         |> assign(
           selected_canteen: selected_canteen,
           all_positions: all_positions,
-          canteen_counts: count_by_canteen(all_positions)
+          canteen_counts: count_by_canteen(all_positions),
+          any_dishes: Enum.any?(dishes)
         )
+        |> stream(:dishes, dishes)
         |> stream(:positions, positions_for_canteen(all_positions, selected_canteen.id))
 
       {:ok, socket}
@@ -78,11 +79,13 @@ defmodule MensaplanWeb.HomeLive do
 
       canteen ->
         positions = positions_for_canteen(socket.assigns.all_positions, canteen.id)
+        dishes = Mensa.list_todays_dishes(socket.assigns.user, canteen.id)
 
         {:noreply,
          socket
-         |> assign(:selected_canteen, canteen)
-         |> stream(:positions, positions, reset: true)}
+         |> assign(selected_canteen: canteen, any_dishes: Enum.any?(dishes))
+         |> stream(:positions, positions, reset: true)
+         |> stream(:dishes, dishes, reset: true)}
     end
   end
 
@@ -221,7 +224,14 @@ defmodule MensaplanWeb.HomeLive do
 
   @impl true
   def handle_info({:update_dish, dish_id}, socket) do
-    {:noreply, stream_insert(socket, :dishes, Mensa.single_dish(socket.assigns.user, dish_id))}
+    dish = Mensa.single_dish(socket.assigns.user, dish_id)
+
+    if dish.canteen == socket.assigns.selected_canteen.id and
+         Mensa.dish_served_on?(dish.id, DateTime.to_date(local_now())) do
+      {:noreply, stream_insert(socket, :dishes, dish)}
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true

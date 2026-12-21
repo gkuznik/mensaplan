@@ -36,12 +36,12 @@ defmodule MensaplanWeb.PositionControllerTest do
     attrs =
       @create_attrs
       |> Map.put("owner_id", user.id)
-      |> Map.put("canteen", "stubistro-garching")
+      |> Map.put("canteen", "stucafe-garching")
 
     conn = post(conn, ~p"/api/positions/", position: attrs)
 
     resp = json_response(conn, 201)
-    assert resp["canteen"] == "stubistro-garching"
+    assert resp["canteen"] == "stucafe-garching"
   end
 
   test "rejects position with unknown canteen", %{conn: conn} do

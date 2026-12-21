@@ -14,6 +14,7 @@
     <:col :let={dish} label="Fixed Price">{dish.fixed_price}</:col>
     <:col :let={dish} label="Per Unit Price">{dish.price_per_unit}</:col>
     <:col :let={dish} label="Category">{dish.category}</:col>
+    <:col :let={dish} label="Canteen">{dish.canteen}</:col>
     <:action :let={dish}>
       <div class="sr-only">
         <.link navigate={~p"/admin/dishes/#{dish}"}>Show</.link>

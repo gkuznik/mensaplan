@@ -5,6 +5,7 @@ defmodule MensaplanWeb.DishesLive do
 
   use MensaplanWeb, :live_view
   use Gettext, backend: MensaplanWeb.Gettext
+  alias Mensaplan.Canteens
   alias Mensaplan.Mensa
 
   @categories [
@@ -31,16 +32,25 @@ defmodule MensaplanWeb.DishesLive do
     Gettext.put_locale(locale)
 
     user = session["user"]
-    socket = assign(socket, user: user, page_title: gettext("Dishes"))
+
+    socket =
+      assign(socket,
+        user: user,
+        page_title: gettext("Dishes"),
+        canteens: Canteens.all(),
+        selected_canteen: Canteens.default()
+      )
 
     {:ok, socket}
   end
 
-  def get_dishes(user, category, sort) do
-    Mensa.list_dishes(user, fn q -> sort_and_filter(q, category, sort) end)
+  def get_dishes(user, canteen_id, category, sort) do
+    Mensa.list_dishes(user, fn q -> sort_and_filter(q, canteen_id, category, sort) end)
   end
 
-  def sort_and_filter(query, category, sort) do
+  def sort_and_filter(query, canteen_id, category, sort) do
+    query = query |> where(canteen: ^canteen_id)
+
     query =
       if(Enum.member?(@categories, category),
         do: query |> where(category: ^category),
@@ -71,27 +81,57 @@ defmodule MensaplanWeb.DishesLive do
 
   @impl true
   def handle_params(params, _, socket) do
+    canteen = Canteens.get(Map.get(params, "canteen")) || Canteens.default()
     category = Map.get(params, "category")
     sort = Map.get(params, "sort")
 
     {:noreply,
-     assign(socket, category: category, sort: sort)
-     |> stream(:dishes, get_dishes(socket.assigns.user, category, sort), reset: true)}
+     assign(socket, selected_canteen: canteen, category: category, sort: sort)
+     |> stream(:dishes, get_dishes(socket.assigns.user, canteen.id, category, sort), reset: true)}
+  end
+
+  @impl true
+  def handle_event("select_canteen", %{"canteen" => canteen_id}, socket) do
+    case Canteens.get(canteen_id) do
+      nil ->
+        {:noreply, socket}
+
+      canteen ->
+        {:noreply,
+         push_patch(socket,
+           to: dishes_path(canteen.id, socket.assigns.category, socket.assigns.sort)
+         )}
+    end
   end
 
   @impl true
   def handle_event("apply", %{"category" => category, "sort" => sort}, socket) do
     {:noreply,
      assign(socket, category: category, sort: sort)
-     |> push_patch(
-       to:
-         "/" <>
-           Gettext.get_locale(MensaplanWeb.Gettext) <> "/dishes?category=#{category}&sort=#{sort}"
-     )}
+     |> push_patch(to: dishes_path(socket.assigns.selected_canteen.id, category, sort))}
   end
 
   @impl true
   def handle_info({:update_dish, dish_id}, socket) do
-    {:noreply, stream_insert(socket, :dishes, Mensa.single_dish(socket.assigns.user, dish_id))}
+    dish = Mensa.single_dish(socket.assigns.user, dish_id)
+
+    matches_category =
+      !Enum.member?(@categories, socket.assigns.category) or
+        dish.category == socket.assigns.category
+
+    if dish.canteen == socket.assigns.selected_canteen.id and matches_category do
+      {:noreply, stream_insert(socket, :dishes, dish)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp dishes_path(canteen_id, category, sort) do
+    params =
+      [{"canteen", canteen_id}, {"category", category}, {"sort", sort}]
+      |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
+      |> URI.encode_query()
+
+    "/" <> Gettext.get_locale(MensaplanWeb.Gettext) <> "/dishes?" <> params
   end
 end

@@ -6,6 +6,7 @@ defmodule Mensaplan.Mensa do
   import Ecto.Query, warn: false
 
   import Mensaplan.Helpers
+  alias Mensaplan.Canteens
   alias Mensaplan.Repo
   alias Mensaplan.Mensa.Dish
   alias Mensaplan.Mensa.DishDate
@@ -36,6 +37,7 @@ defmodule Mensaplan.Mensa do
           fixed_price: d.fixed_price,
           price_per_unit: d.price_per_unit,
           category: d.category,
+          canteen: d.canteen,
           likes: selected_as(coalesce(sum(l.like), 0), :likes)
         }
 
@@ -58,10 +60,16 @@ defmodule Mensaplan.Mensa do
     list_dishes(user, fn q -> from d in q, where: d.id == ^dish_id end) |> hd()
   end
 
-  def list_todays_dishes(user) do
+  def list_todays_dishes(user, canteen_id \\ Canteens.default_id()) do
     list_dishes(user, fn q ->
-      from d in q, join: dd in assoc(d, :dish_dates), where: dd.date == ^local_now()
+      from d in q,
+        join: dd in assoc(d, :dish_dates),
+        where: dd.date == ^local_now() and d.canteen == ^canteen_id
     end)
+  end
+
+  def dish_served_on?(dish_id, date) do
+    Repo.exists?(from dd in DishDate, where: dd.dish_id == ^dish_id and dd.date == ^date)
   end
 
   @doc """
@@ -79,7 +87,10 @@ defmodule Mensaplan.Mensa do
 
   """
   def get_dish!(id), do: Repo.get!(Dish, id)
-  def get_dish_by_name(name), do: Repo.get_by(Dish, name_de: name)
+
+  def get_dish_by_name(name, canteen_id \\ Canteens.default_id()) do
+    Repo.get_by(Dish, name_de: name, canteen: canteen_id)
+  end
 
   def get_dates_for_dish!(id) do
     Repo.all(from(dd in DishDate, where: dd.dish_id == ^id, select: dd.date))

@@ -8,7 +8,7 @@ defmodule Mensaplan.CanteensTest do
     canteens = Canteens.all()
     assert length(canteens) >= 2
 
-    assert Enum.map(canteens, & &1.id) == ["mensa-garching", "stubistro-garching"]
+    assert Enum.map(canteens, & &1.id) == ["mensa-garching", "stucafe-garching"]
 
     for %Canteen{} = canteen <- canteens do
       assert is_binary(canteen.id) and canteen.id != ""
@@ -27,10 +27,10 @@ defmodule Mensaplan.CanteensTest do
 
   test "get/1 and get!/1 look up canteens by id" do
     assert %Canteen{
-             id: "stubistro-garching",
+             id: "stucafe-garching",
              name: "StuBistro Garching Boltzmannstraße 19",
              image: "/images/eg.svg"
-           } = Canteens.get("stubistro-garching")
+           } = Canteens.get("stucafe-garching")
 
     assert Canteens.get("nonexistent") == nil
     assert Canteens.get(nil) == nil
@@ -44,7 +44,7 @@ defmodule Mensaplan.CanteensTest do
 
   test "valid?/1 validates canteen ids" do
     assert Canteens.valid?("mensa-garching")
-    assert Canteens.valid?("stubistro-garching")
+    assert Canteens.valid?("stucafe-garching")
     refute Canteens.valid?("unknown-canteen")
     refute Canteens.valid?(nil)
   end
