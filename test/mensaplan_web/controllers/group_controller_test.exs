@@ -28,7 +28,7 @@ defmodule MensaplanWeb.GroupControllerTest do
     resp = json_response(conn, 201)
 
     assert @create_attrs.server_id == resp["server_id"]
-    assert 2 == resp["owner_id"]
+    assert is_nil(resp["owner_id"])
   end
 
   test "get or create gets a group", %{conn: conn} do

@@ -106,10 +106,10 @@ defmodule MensaplanWeb.Admin.GroupController do
 
     case parse_id(user_id_param) do
       {:ok, user_id} ->
-        last_member? = length(group.members) == 1 and hd(group.members).id == user_id
+        deleted? = group.owner_id == user_id and length(group.members) == 1
         Accounts.remove_user_from_group!(group, user_id)
 
-        if last_member? do
+        if deleted? do
           conn
           |> put_flash(:info, "Removed last member; group #{group.name} was deleted.")
           |> redirect(to: ~p"/admin/groups")

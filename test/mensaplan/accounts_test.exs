@@ -129,6 +129,32 @@ defmodule Mensaplan.AccountsTest do
       assert {:error, %Ecto.Changeset{}} = Accounts.create_group(user, @invalid_attrs)
     end
 
+    test "create_group/2 allows nil owner for server-backed groups" do
+      valid_attrs = %{avatar: "some avatar", name: "Discord Server", server_id: 42}
+
+      assert {:ok, %Group{} = group} = Accounts.create_group(nil, valid_attrs)
+      assert is_nil(group.owner_id)
+      assert group.server_id == 42
+      assert group.members == []
+    end
+
+    test "create_group/2 rejects nil owner without server_id" do
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Accounts.create_group(nil, %{name: "Regular Group"})
+
+      assert %{owner: ["can't be blank"]} = errors_on(changeset)
+    end
+
+    test "remove_user_from_group!/2 keeps ownerless server-backed group when last member leaves" do
+      user = user_fixture()
+      {:ok, group} = Accounts.create_group(nil, %{name: "Discord Server", server_id: 99})
+      group = Accounts.add_user_to_group(user, group)
+
+      updated = Accounts.remove_user_from_group!(group, user.id)
+      assert updated.members == []
+      assert Accounts.get_group!(group.id).members == []
+    end
+
     test "update_group/2 with valid data updates the group" do
       group = group_fixture()
       assert {:ok, %Group{} = group} = Accounts.update_group(group, @update_attrs)

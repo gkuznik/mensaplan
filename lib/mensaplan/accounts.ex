@@ -203,7 +203,16 @@ defmodule Mensaplan.Accounts do
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_group(%User{} = owner, attrs \\ %{}) do
+  def create_group(owner, attrs \\ %{})
+
+  def create_group(nil, attrs) do
+    Ecto.Changeset.change(%Group{})
+    |> Ecto.Changeset.put_assoc(:members, [])
+    |> Group.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def create_group(%User{} = owner, attrs) do
     Ecto.Changeset.change(%Group{})
     |> Ecto.Changeset.put_assoc(:owner, owner)
     |> Ecto.Changeset.put_assoc(:members, [owner])

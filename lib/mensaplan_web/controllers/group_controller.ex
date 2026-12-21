@@ -12,7 +12,7 @@ defmodule MensaplanWeb.GroupController do
 
     case server_id && Accounts.get_group_by_server_id(server_id) do
       nil ->
-        case Accounts.create_group(conn.assigns.user, group_params) do
+        case Accounts.create_group(nil, group_params) do
           {:ok, %Group{} = group} ->
             conn
             |> put_status(:created)
