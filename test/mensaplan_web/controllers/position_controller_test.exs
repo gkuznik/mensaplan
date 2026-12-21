@@ -26,7 +26,34 @@ defmodule MensaplanWeb.PositionControllerTest do
     resp = json_response(conn, 201)
 
     assert user.id == resp["owner"]
+    assert resp["canteen"] == "mensa-garching"
     assert Positions.get_position!(position.id).expired
+  end
+
+  test "create a position with explicit canteen", %{conn: conn} do
+    user = AccountsFixtures.user_fixture()
+
+    attrs =
+      @create_attrs
+      |> Map.put("owner_id", user.id)
+      |> Map.put("canteen", "stubistro-garching")
+
+    conn = post(conn, ~p"/api/positions/", position: attrs)
+
+    resp = json_response(conn, 201)
+    assert resp["canteen"] == "stubistro-garching"
+  end
+
+  test "rejects position with unknown canteen", %{conn: conn} do
+    user = AccountsFixtures.user_fixture()
+
+    attrs =
+      @create_attrs
+      |> Map.put("owner_id", user.id)
+      |> Map.put("canteen", "does-not-exist")
+
+    conn = post(conn, ~p"/api/positions/", position: attrs)
+    assert json_response(conn, 422)["errors"]["canteen"] != nil
   end
 
   test "renders errors when data is invalid", %{conn: conn} do
@@ -58,7 +85,8 @@ defmodule MensaplanWeb.PositionControllerTest do
                "name" => user.name,
                "avatar" => user.avatar,
                "x" => position.x,
-               "y" => position.y
+               "y" => position.y,
+               "canteen" => position.canteen
              }
            ]
   end

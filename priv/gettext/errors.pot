@@ -113,7 +113,7 @@ msgstr ""
 msgid "Failed to update settings."
 msgstr ""
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:162
+#: lib/mensaplan_web/live/homepage/home_live.ex:215
 #, elixir-autogen, elixir-format
 msgid "Group not found"
 msgstr ""

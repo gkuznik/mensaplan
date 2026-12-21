@@ -33,7 +33,14 @@ defmodule Mensaplan.Positions do
         join: user in assoc(group, :members),
         join: p in assoc(user, :positions),
         where: not p.expired,
-        select: %{id: p.id, name: user.name, avatar: user.avatar, x: p.x, y: p.y}
+        select: %{
+          id: p.id,
+          name: user.name,
+          avatar: user.avatar,
+          x: p.x,
+          y: p.y,
+          canteen: p.canteen
+        }
     )
   end
 
@@ -58,7 +65,14 @@ defmodule Mensaplan.Positions do
       from p in Position,
         join: owner in assoc(p, :owner),
         where: not p.expired and p.public,
-        select: %{id: owner.id, name: nil, avatar: owner.avatar, x: p.x, y: p.y}
+        select: %{
+          id: owner.id,
+          name: nil,
+          avatar: owner.avatar,
+          x: p.x,
+          y: p.y,
+          canteen: p.canteen
+        }
     )
   end
 
@@ -85,14 +99,28 @@ defmodule Mensaplan.Positions do
         join: member in assoc(group, :members),
         join: pos in assoc(member, :positions),
         where: not pos.expired,
-        select: %{id: member.id, name: member.name, avatar: member.avatar, x: pos.x, y: pos.y}
+        select: %{
+          id: member.id,
+          name: member.name,
+          avatar: member.avatar,
+          x: pos.x,
+          y: pos.y,
+          canteen: pos.canteen
+        }
       )
 
     Repo.all(
       from(pos in Position,
         where: not pos.expired and (pos.public or pos.owner_id == ^user.id),
         join: owner in assoc(pos, :owner),
-        select: %{id: owner.id, name: owner.name, avatar: owner.avatar, x: pos.x, y: pos.y},
+        select: %{
+          id: owner.id,
+          name: owner.name,
+          avatar: owner.avatar,
+          x: pos.x,
+          y: pos.y,
+          canteen: pos.canteen
+        },
         union: ^query
       )
     )
@@ -140,7 +168,7 @@ defmodule Mensaplan.Positions do
     Phoenix.PubSub.broadcast(
       Mensaplan.PubSub,
       "positions",
-      {:position_deleted, "position-#{user_id}"}
+      {:position_deleted, "positions-#{user_id}"}
     )
   end
 

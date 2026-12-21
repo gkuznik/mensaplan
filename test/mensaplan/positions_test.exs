@@ -21,7 +21,14 @@ defmodule Mensaplan.PositionsTest do
       group = AccountsFixtures.group_fixture(%{server_id: 1}, owner: user)
       position = position_fixture(%{owner_id: user.id})
 
-      pos = %{id: position.id, name: user.name, avatar: user.avatar, x: position.x, y: position.y}
+      pos = %{
+        id: position.id,
+        name: user.name,
+        avatar: user.avatar,
+        x: position.x,
+        y: position.y,
+        canteen: position.canteen
+      }
 
       assert Positions.list_positions_for_server(group.server_id) == [pos]
     end
@@ -69,6 +76,29 @@ defmodule Mensaplan.PositionsTest do
       assert {:ok, %Position{} = position} = Positions.create_position(valid_attrs)
       assert position.y == 20.5
       assert position.x == 75.0
+      assert position.canteen == "mensa-garching"
+    end
+
+    test "create_position/1 stores a valid canteen and rejects unknown canteens" do
+      user = AccountsFixtures.user_fixture()
+
+      assert {:ok, %Position{canteen: "stubistro-garching"}} =
+               Positions.create_position(%{
+                 x: 10.0,
+                 y: 20.0,
+                 owner_id: user.id,
+                 canteen: "stubistro-garching"
+               })
+
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Positions.create_position(%{
+                 x: 10.0,
+                 y: 20.0,
+                 owner_id: user.id,
+                 canteen: "invalid-canteen"
+               })
+
+      assert %{canteen: [_]} = errors_on(changeset)
     end
 
     test "create_position/1 accepts 0.0 and 100.0 bounds and rejects out-of-range coordinates" do

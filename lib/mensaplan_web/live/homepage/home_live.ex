@@ -4,6 +4,7 @@ defmodule MensaplanWeb.HomeLive do
 
   alias Mensaplan.Accounts
   alias Mensaplan.Accounts.Group
+  alias Mensaplan.Canteens
   alias Mensaplan.Mensa
   alias Mensaplan.Positions
   alias Mensaplan.Positions.Position
@@ -18,7 +19,7 @@ defmodule MensaplanWeb.HomeLive do
     Phoenix.PubSub.subscribe(Mensaplan.PubSub, "positions")
 
     user = session["user"]
-    socket = assign(socket, user: user)
+    socket = assign(socket, user: user, canteens: Canteens.all())
 
     dishes = Mensa.list_todays_dishes(user)
 
@@ -28,23 +29,68 @@ defmodule MensaplanWeb.HomeLive do
 
     if user do
       Phoenix.PubSub.subscribe(Mensaplan.PubSub, "groups")
-      pos = Positions.get_position_of_user(user) || %Position{}
+      existing_pos = Positions.get_position_of_user(user)
+
+      selected_canteen =
+        (existing_pos && Canteens.get(existing_pos.canteen)) || Canteens.default()
+
+      pos = existing_pos || %Position{canteen: selected_canteen.id}
       pos = Map.put(pos, :public, user.default_public)
 
-      socket =
-        assign(socket, form: to_form(Ecto.Changeset.change(pos)))
-        |> stream(:groups, Mensaplan.Repo.preload(user, [:groups]).groups)
+      visible_positions = Positions.get_positions_visible_to_user(user)
+      all_positions = Map.new(visible_positions, &{&1.id, &1})
 
-      {:ok, stream(socket, :positions, Positions.get_positions_visible_to_user(user))}
+      socket =
+        socket
+        |> assign(
+          form: to_form(Ecto.Changeset.change(pos)),
+          selected_canteen: selected_canteen,
+          all_positions: all_positions,
+          canteen_counts: count_by_canteen(all_positions)
+        )
+        |> stream(:groups, Mensaplan.Repo.preload(user, [:groups]).groups)
+        |> stream(:positions, positions_for_canteen(all_positions, selected_canteen.id))
+
+      {:ok, socket}
     else
-      {:ok, stream(socket, :positions, Positions.get_public_positions())}
+      selected_canteen = Canteens.default()
+      visible_positions = Positions.get_public_positions()
+      all_positions = Map.new(visible_positions, &{&1.id, &1})
+
+      socket =
+        socket
+        |> assign(
+          selected_canteen: selected_canteen,
+          all_positions: all_positions,
+          canteen_counts: count_by_canteen(all_positions)
+        )
+        |> stream(:positions, positions_for_canteen(all_positions, selected_canteen.id))
+
+      {:ok, socket}
+    end
+  end
+
+  @impl true
+  def handle_event("select_canteen", %{"canteen" => canteen_id}, socket) do
+    case Canteens.get(canteen_id) do
+      nil ->
+        {:noreply, socket}
+
+      canteen ->
+        positions = positions_for_canteen(socket.assigns.all_positions, canteen.id)
+
+        {:noreply,
+         socket
+         |> assign(:selected_canteen, canteen)
+         |> stream(:positions, positions, reset: true)}
     end
   end
 
   @impl true
   def handle_event("position_validate", %{"position" => params}, socket) do
     form =
-      Position.changeset(struct(Position, params), params)
+      %Position{}
+      |> Position.changeset(params)
       |> Map.put(:action, :validate)
       |> to_form()
 
@@ -55,13 +101,16 @@ defmodule MensaplanWeb.HomeLive do
   def handle_event("position_clear", _, socket) do
     Positions.expire_all_positions(socket.assigns.user.id)
 
-    Phoenix.PubSub.broadcast(
-      Mensaplan.PubSub,
-      "positions",
-      {:position_deleted, "positions-#{socket.assigns.user.id}"}
-    )
+    pos = %Position{
+      canteen: socket.assigns.selected_canteen.id,
+      public: socket.assigns.user.default_public
+    }
 
-    socket = assign(socket, form: to_form(Ecto.Changeset.change(%Position{})))
+    socket =
+      socket
+      |> delete_position(socket.assigns.user.id)
+      |> assign(form: to_form(Ecto.Changeset.change(pos)))
+
     {:noreply, socket |> put_flash(:info, dgettext("messages", "Position cleared"))}
   end
 
@@ -69,7 +118,14 @@ defmodule MensaplanWeb.HomeLive do
   def handle_event("position_save", %{"position" => position_params}, socket) do
     Positions.expire_all_positions(socket.assigns.user.id)
 
-    pos = Map.put(position_params, "owner_id", socket.assigns.user.id)
+    pos =
+      position_params
+      |> Map.put("owner_id", socket.assigns.user.id)
+      |> Map.update("canteen", socket.assigns.selected_canteen.id, fn
+        "" -> socket.assigns.selected_canteen.id
+        nil -> socket.assigns.selected_canteen.id
+        val -> val
+      end)
 
     case Positions.create_position(pos) do
       {:ok, position} ->
@@ -77,7 +133,7 @@ defmodule MensaplanWeb.HomeLive do
 
         {:noreply,
          socket
-         |> stream_insert(:positions, position_to_map(position))
+         |> put_position(position_to_map(position))
          |> put_flash(:info, dgettext("messages", "Position set"))}
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -181,9 +237,20 @@ defmodule MensaplanWeb.HomeLive do
   @impl true
   def handle_info({:position_saved, position}, socket) do
     if position.public or is_position_visible?(position, socket) do
-      {:noreply, stream_insert(socket, :positions, position_to_map(position))}
+      {:noreply, put_position(socket, position_to_map(position))}
     else
       {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:position_deleted, "positions-" <> user_id_str = id}, socket) do
+    case Integer.parse(user_id_str) do
+      {user_id, ""} ->
+        {:noreply, delete_position(socket, user_id)}
+
+      _ ->
+        {:noreply, stream_delete_by_dom_id(socket, :positions, id)}
     end
   end
 
@@ -206,7 +273,44 @@ defmodule MensaplanWeb.HomeLive do
       name: position.owner.name,
       avatar: position.owner.avatar,
       x: position.x,
-      y: position.y
+      y: position.y,
+      canteen: position.canteen
     }
+  end
+
+  defp positions_for_canteen(all_positions, canteen_id) do
+    all_positions
+    |> Map.values()
+    |> Enum.filter(&(&1.canteen == canteen_id))
+  end
+
+  defp count_by_canteen(all_positions) do
+    all_positions
+    |> Map.values()
+    |> Enum.frequencies_by(& &1.canteen)
+  end
+
+  defp put_position(socket, pos_map) do
+    all_positions = Map.put(socket.assigns.all_positions, pos_map.id, pos_map)
+
+    socket =
+      socket
+      |> assign(:all_positions, all_positions)
+      |> assign(:canteen_counts, count_by_canteen(all_positions))
+
+    if pos_map.canteen == socket.assigns.selected_canteen.id do
+      stream_insert(socket, :positions, pos_map)
+    else
+      stream_delete_by_dom_id(socket, :positions, "positions-#{pos_map.id}")
+    end
+  end
+
+  defp delete_position(socket, user_id) do
+    all_positions = Map.delete(socket.assigns.all_positions, user_id)
+
+    socket
+    |> assign(:all_positions, all_positions)
+    |> assign(:canteen_counts, count_by_canteen(all_positions))
+    |> stream_delete_by_dom_id(:positions, "positions-#{user_id}")
   end
 end

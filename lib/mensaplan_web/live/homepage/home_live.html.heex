@@ -1,36 +1,89 @@
 <.flash_group flash={@flash} />
 
 <div class="flex flex-wrap justify-center gap-8">
-  <div class="p-6 select-none self-start" id="drop-target">
-    <div class="relative" id="plan-container">
-      <img
-        src={~p"/images/mensaplan.png"}
-        alt={gettext("Top down view of the mensa")}
-        draggable="false"
-        class="w-[827px] border-2 border-gray-500 rounded-md select-none"
-      />
-      <div id="position-map" phx-update="stream">
-        <%= for {id, position} <- @streams.positions do %>
-          <% pos = "top: #{position.y}%; left: #{position.x}%" %>
-          <.avatar
-            user={position}
-            id={id}
-            class="absolute -translate-x-1/2 -translate-y-1/2"
+  <div class="p-6 select-none self-start max-w-full">
+    <div
+      class="flex flex-wrap items-center justify-center gap-2 mb-3"
+      role="tablist"
+      aria-label={gettext("Canteen")}
+    >
+      <%= for canteen <- @canteens do %>
+        <% active = canteen.id == @selected_canteen.id %>
+        <% count = Map.get(@canteen_counts, canteen.id, 0) %>
+        <button
+          type="button"
+          role="tab"
+          id={"canteen-tab-#{canteen.id}"}
+          aria-selected={to_string(active)}
+          title={canteen.name}
+          phx-click="select_canteen"
+          phx-value-canteen={canteen.id}
+          class={[
+            "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 border",
+            if(active,
+              do: "bg-blue-600 text-white border-blue-600 shadow-sm",
+              else: "bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200"
+            )
+          ]}
+        >
+          <span
+            :if={canteen.floor}
+            class={[
+              "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide",
+              if(active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
+            ]}
+          >
+            {canteen.floor}
+          </span>
+          <span>{canteen.short_name}</span>
+          <span
+            :if={count > 0}
+            class={[
+              "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold",
+              if(active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
+            ]}
+          >
+            {count}
+          </span>
+        </button>
+      <% end %>
+    </div>
+
+    <p class="text-center text-xs text-gray-500 mb-2">
+      {@selected_canteen.name}
+    </p>
+
+    <div id="drop-target">
+      <div class="relative" id="plan-container" data-canteen={@selected_canteen.id}>
+        <img
+          src={@selected_canteen.image}
+          alt={gettext("Top down view of %{canteen}", canteen: @selected_canteen.name)}
+          draggable="false"
+          class="w-[827px] max-w-full border-2 border-gray-500 rounded-md select-none"
+        />
+        <div id="position-map" phx-update="stream">
+          <%= for {id, position} <- @streams.positions do %>
+            <% pos = "top: #{position.y}%; left: #{position.x}%" %>
+            <.avatar
+              user={position}
+              id={id}
+              class="absolute -translate-x-1/2 -translate-y-1/2"
+              style={pos}
+            />
+          <% end %>
+        </div>
+
+        <%= if @user && @form.data && @form[:canteen].value == @selected_canteen.id do %>
+          <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
+          <img
+            src={Mensaplan.Helpers.proxy_image(@user.avatar)}
+            id="new-position-indicator"
+            draggable="false"
+            class="absolute h-12 ring-4 ring-blue-600 rounded-full -translate-x-1/2 -translate-y-1/2"
             style={pos}
           />
         <% end %>
       </div>
-
-      <%= if @user && @form.data do %>
-        <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
-        <img
-          src={Mensaplan.Helpers.proxy_image(@user.avatar)}
-          id="new-position-indicator"
-          draggable="false"
-          class="absolute h-12 ring-4 ring-blue-600 rounded-full -translate-x-1/2 -translate-y-1/2"
-          style={pos}
-        />
-      <% end %>
     </div>
   </div>
 
@@ -39,6 +92,11 @@
     const planElement = document.getElementById("plan-container");
 
     function setPosition(event) {
+      const canteenInput = document.getElementById("canteen-input");
+      if (canteenInput && planElement.dataset.canteen) {
+        canteenInput.value = planElement.dataset.canteen;
+      }
+
       if (event.detail === 1) {
         const xInput = document.getElementById("x-pos-input");
         const yInput = document.getElementById("y-pos-input");
@@ -75,6 +133,7 @@
       <div class="hidden">
         <.input type="number" field={@form[:x]} id="x-pos-input" />
         <.input type="number" field={@form[:y]} id="y-pos-input" />
+        <.input type="text" field={@form[:canteen]} id="canteen-input" />
       </div>
       <.input type="number" field={@form[:expires_in]} label={gettext("Disappears in [minutes]")} />
       <.input type="checkbox" field={@form[:public]} label={gettext("Public")} />

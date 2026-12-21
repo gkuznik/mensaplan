@@ -17,6 +17,7 @@ defmodule MensaplanWeb.PositionJSON do
       owner: position.owner_id,
       x: position.x,
       y: position.y,
+      canteen: position.canteen,
       public: position.public,
       expires_in: position.expires_in
     }
