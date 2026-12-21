@@ -11,10 +11,9 @@
   <.table id="dishes" rows={@dishes} row_click={&JS.navigate(~p"/admin/dishes/#{&1}")}>
     <:col :let={dish} label="Name de">{dish.name_de}</:col>
     <:col :let={dish} label="Name en">{dish.name_en}</:col>
-    <:col :let={dish} label="Fixed Price">{dish.fixed_price}</:col>
-    <:col :let={dish} label="Per Unit Price">{dish.price_per_unit}</:col>
-    <:col :let={dish} label="Category">{dish.category}</:col>
-    <:col :let={dish} label="Canteen">{dish.canteen}</:col>
+    <:col :let={dish} label="Canteens">
+      {Enum.map_join(dish.offerings, ", ", & &1.canteen)}
+    </:col>
     <:action :let={dish}>
       <div class="sr-only">
         <.link navigate={~p"/admin/dishes/#{dish}"}>Show</.link>

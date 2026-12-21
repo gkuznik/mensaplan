@@ -12,19 +12,16 @@ defmodule Mensaplan.MensaTest do
     import Mensaplan.MensaFixtures
 
     @invalid_attrs %{
-      category: nil,
       name_de: nil,
-      name_en: nil,
-      fixed_price: nil,
-      price_per_unit: nil
+      name_en: nil
     }
 
-    test "list_dishes/0 returns all dishes" do
+    test "list_dishes/0 returns all canonical dishes" do
       dish = dish_fixture()
       assert Mensa.list_dishes() == [dish]
     end
 
-    test "list_dishes/2 returns the correct amount of likes" do
+    test "list_dishes/3 returns the correct amount of likes" do
       liked = dish_fixture()
       ignored = dish_fixture()
       disliked = dish_fixture()
@@ -38,7 +35,7 @@ defmodule Mensaplan.MensaTest do
       Mensa.like_dish(user2.id, ignored.id, false)
       Mensa.like_dish(user2.id, disliked.id, false)
 
-      dishes = Mensa.list_dishes(user, fn q -> q end)
+      dishes = Mensa.list_dishes(user, "mensa-garching")
       assert length(dishes) == 3
       liked = Enum.find(dishes, fn d -> d.id == liked.id end)
       ignored = Enum.find(dishes, fn d -> d.id == ignored.id end)
@@ -47,9 +44,9 @@ defmodule Mensaplan.MensaTest do
       assert ignored[:likes] == -1
       assert disliked[:likes] == -2
 
-      assert liked[:user_likes] > 0
+      assert liked[:user_likes] == 1
       assert ignored[:user_likes] == 0
-      assert disliked[:user_likes] < 0
+      assert disliked[:user_likes] == -1
     end
 
     test "list_todays_dishes/2 returns today's dishes scoped by canteen" do
@@ -60,10 +57,10 @@ defmodule Mensaplan.MensaTest do
       tomorrow = dish_fixture(%{canteen: "mensa-garching"})
       today = DateTime.to_date(local_now())
 
-      Mensa.add_date_to_dish!(today_mensa, today)
-      Mensa.add_date_to_dish!(today_bistro, today)
-      Mensa.add_date_to_dish!(yesterday, Date.add(local_now(), -1))
-      Mensa.add_date_to_dish!(tomorrow, Date.add(local_now(), 1))
+      Mensa.add_date_to_dish!(today_mensa, today, "mensa-garching")
+      Mensa.add_date_to_dish!(today_bistro, today, "stucafe-garching")
+      Mensa.add_date_to_dish!(yesterday, Date.add(today, -1), "mensa-garching")
+      Mensa.add_date_to_dish!(tomorrow, Date.add(today, 1), "mensa-garching")
 
       assert [%{id: mensa_id}] = Mensa.list_todays_dishes(user, "mensa-garching")
       assert mensa_id == today_mensa.id
@@ -72,33 +69,200 @@ defmodule Mensaplan.MensaTest do
       assert bistro_id == today_bistro.id
     end
 
-    test "create_dish/1 scopes uniqueness by canteen and validates canteen id" do
-      base_attrs = %{
-        category: "Vegan",
-        name_de: "Shared Dish Name",
-        name_en: "Shared Dish Name",
-        fixed_price: 100,
-        price_per_unit: 0
-      }
+    test "list_todays_dishes/2 uses today's price and category even when a future date differs" do
+      today = DateTime.to_date(local_now())
+      next_week = Date.add(today, 7)
 
-      assert {:ok, %Dish{canteen: "mensa-garching"} = d1} =
-               Mensa.create_dish(Map.put(base_attrs, :canteen, "mensa-garching"))
+      {:ok, dish} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Tagesgericht",
+            name_en: "Daily Special",
+            fixed_price: 300,
+            price_per_unit: 0,
+            category: "Fleisch"
+          },
+          "mensa-garching",
+          today
+        )
 
-      assert {:ok, %Dish{canteen: "stucafe-garching"} = d2} =
-               Mensa.create_dish(Map.put(base_attrs, :canteen, "stucafe-garching"))
+      {:ok, ^dish} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Tagesgericht",
+            name_en: "Daily Special",
+            fixed_price: 350,
+            price_per_unit: 0,
+            category: "Special"
+          },
+          "mensa-garching",
+          next_week
+        )
 
-      assert Mensa.get_dish_by_name("Shared Dish Name", "mensa-garching").id == d1.id
-      assert Mensa.get_dish_by_name("Shared Dish Name", "stucafe-garching").id == d2.id
+      assert [today_view] = Mensa.list_todays_dishes(nil, "mensa-garching")
+      assert today_view.id == dish.id
+      assert today_view.fixed_price == 300
+      assert today_view.category == "Fleisch"
 
-      assert {:error, %Ecto.Changeset{} = dup_changeset} =
-               Mensa.create_dish(Map.put(base_attrs, :canteen, "mensa-garching"))
+      latest_view = Mensa.single_dish(nil, dish.id, "mensa-garching")
+      assert latest_view.fixed_price == 350
+      assert latest_view.category == "Special"
+    end
 
-      assert %{canteen: [_]} = errors_on(dup_changeset)
+    test "record_dish_occurrence/3 merges dishes robustly across canteens while keeping per-canteen prices and dates" do
+      user = AccountsFixtures.user_fixture()
+      day1 = ~D[2026-12-21]
+      day2 = ~D[2026-12-22]
 
-      assert {:error, %Ecto.Changeset{} = invalid_canteen} =
-               Mensa.create_dish(Map.put(base_attrs, :canteen, "unknown-canteen"))
+      {:ok, d1} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Kartoffel-Möhren-Suppe, Brot",
+            name_en: "Potato Carrot Soup, Bread",
+            fixed_price: 250,
+            price_per_unit: 0,
+            category: "Vegan"
+          },
+          "mensa-garching",
+          day1
+        )
 
-      assert %{canteen: [_]} = errors_on(invalid_canteen)
+      {:ok, d2} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "  kartoffel – möhren - suppe , brot  ",
+            name_en: "Potato Carrot Soup, Bread",
+            fixed_price: 310,
+            price_per_unit: 0,
+            category: "Tagessupe, Brot, Obst"
+          },
+          "stucafe-garching",
+          day2
+        )
+
+      # Same canonical dish ID
+      assert d1.id == d2.id
+
+      # Likes are shared across canteens
+      Mensa.like_dish(user.id, d1.id)
+
+      mensa_view = Mensa.single_dish(user, d1.id, "mensa-garching")
+      bistro_view = Mensa.single_dish(user, d1.id, "stucafe-garching")
+
+      assert mensa_view.fixed_price == 250
+      assert mensa_view.category == "Vegan"
+      assert mensa_view.likes == 1
+      assert mensa_view.user_likes == 1
+
+      assert bistro_view.fixed_price == 310
+      assert bistro_view.category == "Tagessupe, Brot, Obst"
+      assert bistro_view.likes == 1
+      assert bistro_view.user_likes == 1
+
+      # Dates are tracked per canteen
+      assert Enum.map(Mensa.get_price_history(d1.id, "mensa-garching"), & &1.date) == [day1]
+      assert Enum.map(Mensa.get_price_history(d1.id, "stucafe-garching"), & &1.date) == [day2]
+
+      assert Mensa.get_date_counts_by_canteen(d1.id) == %{
+               "mensa-garching" => 1,
+               "stucafe-garching" => 1
+             }
+    end
+
+    test "record_dish_occurrence/3 preserves historical prices and keeps latest offering price" do
+      {:ok, dish} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Currywurst",
+            name_en: "Currywurst",
+            fixed_price: 350,
+            price_per_unit: 0,
+            category: "Fleisch"
+          },
+          "mensa-garching",
+          ~D[2026-12-20]
+        )
+
+      # Recording an older date should NOT overwrite the newer offering price
+      {:ok, ^dish} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Currywurst",
+            name_en: "Currywurst",
+            fixed_price: 290,
+            price_per_unit: 0,
+            category: "Fleisch"
+          },
+          "mensa-garching",
+          ~D[2026-01-15]
+        )
+
+      # Recording a newer date SHOULD update the current offering price
+      {:ok, ^dish} =
+        Mensa.record_dish_occurrence(
+          %{
+            name_de: "Currywurst",
+            name_en: "Currywurst",
+            fixed_price: 380,
+            price_per_unit: 0,
+            category: "Fleisch"
+          },
+          "mensa-garching",
+          ~D[2026-12-21]
+        )
+
+      current = Mensa.single_dish(nil, dish.id, "mensa-garching")
+      assert current.fixed_price == 380
+
+      assert Mensa.get_price_history(dish.id, "mensa-garching") == [
+               %{date: ~D[2026-01-15], fixed_price: 290, price_per_unit: 0},
+               %{date: ~D[2026-12-20], fixed_price: 350, price_per_unit: 0},
+               %{date: ~D[2026-12-21], fixed_price: 380, price_per_unit: 0}
+             ]
+    end
+
+    test "Dish.normalize_name/1 preserves meaningful qualifiers while normalizing noise" do
+      assert Dish.normalize_name("Currywurst  mit Pommes") ==
+               Dish.normalize_name("currywurst mit pommes")
+
+      assert Dish.normalize_name("Hähnchen – Curry / Reis") ==
+               Dish.normalize_name("Hähnchen-Curry/Reis")
+
+      assert Dish.normalize_name("Pasta Bolognese (vegan)") !=
+               Dish.normalize_name("Pasta Bolognese")
+    end
+
+    test "upsert_dish_date/2 validates canteen id" do
+      dish = dish_fixture(%{date: nil})
+
+      assert {:error, %Ecto.Changeset{} = invalid} =
+               Mensa.upsert_dish_date(dish, %{
+                 date: ~D[2026-12-21],
+                 canteen: "unknown-canteen",
+                 fixed_price: 100,
+                 price_per_unit: 0,
+                 category: "Vegan"
+               })
+
+      assert %{canteen: [_]} = errors_on(invalid)
+    end
+
+    test "record_dish_occurrence/3 rolls back canonical dish on invalid canteen" do
+      assert {:error, %Ecto.Changeset{} = invalid} =
+               Mensa.record_dish_occurrence(
+                 %{
+                   name_de: "Orphan Dish",
+                   name_en: "Orphan Dish",
+                   fixed_price: 200,
+                   price_per_unit: 0,
+                   category: "Vegan"
+                 },
+                 "unknown-canteen",
+                 ~D[2026-12-21]
+               )
+
+      assert %{canteen: [_]} = errors_on(invalid)
+      assert Mensa.get_dish_by_name("Orphan Dish") == nil
     end
 
     test "get_dish!/1 returns the dish with given id" do
@@ -108,19 +272,30 @@ defmodule Mensaplan.MensaTest do
 
     test "create_dish/1 with valid data creates a dish" do
       valid_attrs = %{
-        category: "some category",
         name_de: "some name_de",
-        name_en: "some name_en",
-        fixed_price: 1,
-        price_per_unit: 2
+        name_en: "some name_en"
       }
 
       assert {:ok, %Dish{} = dish} = Mensa.create_dish(valid_attrs)
-      assert dish.category == "some category"
       assert dish.name_de == "some name_de"
       assert dish.name_en == "some name_en"
-      assert dish.fixed_price == 1
-      assert dish.price_per_unit == 2
+      assert dish.normalized_name == "some name_de"
+    end
+
+    test "create_dish/1 enforces unique normalized_name" do
+      assert {:ok, %Dish{}} =
+               Mensa.create_dish(%{
+                 name_de: "Shared Dish Name",
+                 name_en: "Shared Dish Name"
+               })
+
+      assert {:error, %Ecto.Changeset{} = dup_changeset} =
+               Mensa.create_dish(%{
+                 name_de: "  shared  dish name ",
+                 name_en: "Shared Dish Name"
+               })
+
+      assert %{normalized_name: [_]} = errors_on(dup_changeset)
     end
 
     test "create_dish/1 with invalid data returns error changeset" do
@@ -131,19 +306,14 @@ defmodule Mensaplan.MensaTest do
       dish = dish_fixture()
 
       update_attrs = %{
-        category: "some updated category",
         name_de: "some updated name_de",
-        name_en: "some updated name_en",
-        fixed_price: 3,
-        price_per_unit: 4
+        name_en: "some updated name_en"
       }
 
       assert {:ok, %Dish{} = dish} = Mensa.update_dish(dish, update_attrs)
-      assert dish.category == "some updated category"
       assert dish.name_de == "some updated name_de"
       assert dish.name_en == "some updated name_en"
-      assert dish.fixed_price == 3
-      assert dish.price_per_unit == 4
+      assert dish.normalized_name == "some updated name_de"
     end
 
     test "update_dish/2 with invalid data returns error changeset" do
@@ -152,12 +322,13 @@ defmodule Mensaplan.MensaTest do
       assert dish == Mensa.get_dish!(dish.id)
     end
 
-    test "add_date_to_dish/2 adds a date to the dish" do
-      dish = dish_fixture()
+    test "add_date_to_dish!/3 adds a date scoped to a canteen" do
+      dish = dish_fixture(%{date: nil})
       date = Date.utc_today()
-      assert Mensa.add_date_to_dish!(dish, date)
+      assert Mensa.add_date_to_dish!(dish, date, "mensa-garching")
       dish = Mensa.get_dish!(dish.id) |> Repo.preload(:dish_dates)
-      assert date == hd(dish.dish_dates).date
+      assert hd(dish.dish_dates).date == date
+      assert hd(dish.dish_dates).canteen == "mensa-garching"
     end
 
     test "delete_dish/1 deletes the dish" do

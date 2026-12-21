@@ -224,13 +224,11 @@ defmodule MensaplanWeb.HomeLive do
 
   @impl true
   def handle_info({:update_dish, dish_id}, socket) do
-    dish = Mensa.single_dish(socket.assigns.user, dish_id)
+    canteen_id = socket.assigns.selected_canteen.id
 
-    if dish.canteen == socket.assigns.selected_canteen.id and
-         Mensa.dish_served_on?(dish.id, DateTime.to_date(local_now())) do
-      {:noreply, stream_insert(socket, :dishes, dish)}
-    else
-      {:noreply, socket}
+    case Mensa.single_todays_dish(socket.assigns.user, dish_id, canteen_id) do
+      nil -> {:noreply, socket}
+      dish -> {:noreply, stream_insert(socket, :dishes, dish)}
     end
   end
 

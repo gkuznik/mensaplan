@@ -4,15 +4,6 @@
   </.error>
   <.input field={f[:name_de]} type="text" label="Name de" />
   <.input field={f[:name_en]} type="text" label="Name en" />
-  <.input field={f[:fixed_price]} type="text" label="Fixed Price" />
-  <.input field={f[:price_per_unit]} type="text" label="Per Unit Price" />
-  <.input field={f[:category]} type="text" label="Category" />
-  <.input
-    field={f[:canteen]}
-    type="select"
-    label="Canteen"
-    options={Mensaplan.Canteens.ids()}
-  />
   <:actions>
     <.button>Save Dish</.button>
   </:actions>

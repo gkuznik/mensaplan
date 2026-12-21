@@ -12,10 +12,17 @@
   <.list>
     <:item title="Name de">{@dish.name_de}</:item>
     <:item title="Name en">{@dish.name_en}</:item>
-    <:item title="Fixed Price">{@dish.fixed_price}</:item>
-    <:item title="Per Unit Price">{@dish.price_per_unit}</:item>
-    <:item title="Category">{@dish.category}</:item>
-    <:item title="Canteen">{@dish.canteen}</:item>
+    <:item title="Normalized Name">{@dish.normalized_name}</:item>
+    <:item title="Offerings">
+      <ul :if={@dish.offerings != []} class="space-y-1">
+        <li :for={offering <- @dish.offerings}>
+          <span class="font-semibold">{offering.canteen}</span>: {Mensaplan.Helpers.price(
+            offering
+          )} ({offering.category})
+        </li>
+      </ul>
+      <span :if={@dish.offerings == []} class="text-zinc-500">None</span>
+    </:item>
   </.list>
 
   <.back navigate={~p"/admin/dishes"}>Back to dishes</.back>

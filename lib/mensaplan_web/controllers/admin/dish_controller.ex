@@ -5,7 +5,7 @@ defmodule MensaplanWeb.Admin.DishController do
   alias Mensaplan.Mensa.Dish
 
   def index(conn, _params) do
-    dishes = Mensa.list_dishes()
+    dishes = Mensa.list_dishes_with_offerings()
     render(conn, :index, page_title: "Dishes", dishes: dishes)
   end
 
@@ -27,7 +27,7 @@ defmodule MensaplanWeb.Admin.DishController do
   end
 
   def show(conn, %{"id" => id}) do
-    dish = Mensa.get_dish!(id)
+    dish = Mensa.get_dish_with_offerings!(id)
     render(conn, :show, dish: dish)
   end
 

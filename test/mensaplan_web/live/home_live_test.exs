@@ -33,8 +33,8 @@ defmodule MensaplanWeb.HomeLiveTest do
       })
 
     today = DateTime.to_date(local_now())
-    Mensa.add_date_to_dish!(mensa_dish, today)
-    Mensa.add_date_to_dish!(bistro_dish, today)
+    Mensa.add_date_to_dish!(mensa_dish, today, "mensa-garching")
+    Mensa.add_date_to_dish!(bistro_dish, today, "stucafe-garching")
 
     {:ok, view, html} = live(conn, ~p"/en")
 

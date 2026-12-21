@@ -5,8 +5,6 @@ defmodule Mensaplan.Periodically do
   import Mensaplan.Helpers
   alias Mensaplan.Canteens
   alias Mensaplan.Mensa
-  alias Mensaplan.Mensa.Dish
-  alias Mensaplan.Mensa.DishDate
   alias Mensaplan.Positions.Position
   alias Mensaplan.Repo
   require Logger
@@ -104,19 +102,25 @@ defmodule Mensaplan.Periodically do
          200 <- response_en.status,
          days_en when is_list(days_en) <- response_en.body["days"] do
       for day_de <- days do
-        dish_date = %DishDate{date: Date.from_iso8601!(day_de["date"])}
+        served_date = Date.from_iso8601!(day_de["date"])
         day_en = Enum.find(days_en, fn day -> day["date"] == day_de["date"] end)
         dishes_en = (day_en && day_en["dishes"]) || []
 
         for {dish_de, dish_en} <- Enum.zip(day_de["dishes"], dishes_en) do
-          name_de = String.trim(dish_de["name"])
+          price = get_in(dish_de, ["prices", "students"]) || %{}
 
-          dish =
-            Mensa.get_dish_by_name(name_de, canteen_id) ||
-              create_dish(dish_de, dish_en, canteen_id)
-
-          Map.put(dish_date, :dish_id, dish.id)
-          |> Repo.insert!(on_conflict: :nothing)
+          {:ok, _dish} =
+            Mensa.record_dish_occurrence(
+              %{
+                name_de: String.trim(dish_de["name"]),
+                name_en: dish_en["name"] && String.trim(dish_en["name"]),
+                fixed_price: round((price["base_price"] || 0) * 100),
+                price_per_unit: round((price["price_per_unit"] || 0) * 100),
+                category: dish_de["dish_type"]
+              },
+              canteen_id,
+              served_date
+            )
         end
       end
 
@@ -129,20 +133,5 @@ defmodule Mensaplan.Periodically do
         {:ok,
          "Couldn't find data, canteen is probably closed today: #{x}, https://tum-dev.github.io/eat-api/#{canteen_id}/#{year}/#{week_number}.json"}
     end
-  end
-
-  def create_dish(dish, dish_en, canteen_id \\ Canteens.default_id()) do
-    price = dish["prices"]["students"]
-
-    %Dish{
-      name_de: String.trim(dish["name"]),
-      name_en: String.trim(dish_en["name"]),
-      fixed_price: round((price["base_price"] || 0) * 100),
-      price_per_unit: round((price["price_per_unit"] || 0) * 100),
-      category: dish["dish_type"],
-      canteen: canteen_id
-    }
-    |> Mensa.change_dish()
-    |> Repo.insert!()
   end
 end

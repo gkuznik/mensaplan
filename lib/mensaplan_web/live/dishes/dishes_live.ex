@@ -45,32 +45,35 @@ defmodule MensaplanWeb.DishesLive do
   end
 
   def get_dishes(user, canteen_id, category, sort) do
-    Mensa.list_dishes(user, fn q -> sort_and_filter(q, canteen_id, category, sort) end)
+    Mensa.list_dishes(user, canteen_id, fn q -> sort_and_filter(q, canteen_id, category, sort) end)
   end
 
   def sort_and_filter(query, canteen_id, category, sort) do
-    query = query |> where(canteen: ^canteen_id)
-
     query =
       if(Enum.member?(@categories, category),
-        do: query |> where(category: ^category),
+        do: query |> where([offering: o], o.category == ^category),
         else: query
       )
 
     case sort do
       "likes" ->
-        query |> order_by(desc: fragment("likes"))
+        query |> order_by(desc: selected_as(:likes))
 
       "price_asc" ->
-        query |> order_by(asc: :fixed_price, asc: :price_per_unit)
+        query |> order_by([offering: o], asc: o.fixed_price, asc: o.price_per_unit)
 
       "price_desc" ->
-        query |> order_by(desc: :fixed_price, desc: :price_per_unit)
+        query |> order_by([offering: o], desc: o.fixed_price, desc: o.price_per_unit)
 
       "amount" ->
         from d in query,
           order_by: [
-            desc: fragment("(SELECT count(*) FROM dish_dates WHERE ? = dish_dates.dish_id)", d.id)
+            desc:
+              fragment(
+                "(SELECT count(*) FROM dish_dates WHERE ? = dish_dates.dish_id AND dish_dates.canteen = ?)",
+                d.id,
+                ^canteen_id
+              )
           ]
 
       _ ->
@@ -113,13 +116,15 @@ defmodule MensaplanWeb.DishesLive do
 
   @impl true
   def handle_info({:update_dish, dish_id}, socket) do
-    dish = Mensa.single_dish(socket.assigns.user, dish_id)
+    canteen_id = socket.assigns.selected_canteen.id
+    dish = Mensa.single_dish(socket.assigns.user, dish_id, canteen_id)
 
     matches_category =
-      !Enum.member?(@categories, socket.assigns.category) or
-        dish.category == socket.assigns.category
+      dish != nil and
+        (!Enum.member?(@categories, socket.assigns.category) or
+           dish.category == socket.assigns.category)
 
-    if dish.canteen == socket.assigns.selected_canteen.id and matches_category do
+    if matches_category do
       {:noreply, stream_insert(socket, :dishes, dish)}
     else
       {:noreply, socket}
