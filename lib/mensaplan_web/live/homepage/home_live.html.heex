@@ -1,41 +1,53 @@
 <.flash_group flash={@flash} />
 
 <div class="flex flex-wrap justify-center gap-8">
-  <div class="relative h-full" id="drop-target">
-    <img
-      src={~p"/images/mensaplan.png"}
-      alt={gettext("Top down view of the mensa")}
-      draggable="false"
-      class="w-[827px] border-2 border-gray-500 rounded-md"
-    />
-    <div id="position-map" phx-update="stream">
-      <%= for {id, position} <- @streams.positions do %>
-        <% pos = "top: min(100% - 3rem, #{position.y}%); left: min(100% - 3rem, #{position.x}%)" %>
-        <.avatar user={position} id={id} class="absolute" style={pos} />
+  <div class="p-6 select-none self-start" id="drop-target">
+    <div class="relative" id="plan-container">
+      <img
+        src={~p"/images/mensaplan.png"}
+        alt={gettext("Top down view of the mensa")}
+        draggable="false"
+        class="w-[827px] border-2 border-gray-500 rounded-md select-none"
+      />
+      <div id="position-map" phx-update="stream">
+        <%= for {id, position} <- @streams.positions do %>
+          <% pos = "top: #{position.y}%; left: #{position.x}%" %>
+          <.avatar
+            user={position}
+            id={id}
+            class="absolute -translate-x-1/2 -translate-y-1/2"
+            style={pos}
+          />
+        <% end %>
+      </div>
+
+      <%= if @user && @form.data do %>
+        <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
+        <img
+          src={Mensaplan.Helpers.proxy_image(@user.avatar)}
+          id="new-position-indicator"
+          draggable="false"
+          class="absolute h-12 ring-4 ring-blue-600 rounded-full -translate-x-1/2 -translate-y-1/2"
+          style={pos}
+        />
       <% end %>
     </div>
-
-    <%= if @user && @form.data do %>
-      <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
-      <img
-        src={Mensaplan.Helpers.proxy_image(@user.avatar)}
-        id="new-position-indicator"
-        class="absolute h-12 ring-4 ring-blue-600 rounded-full"
-        style={pos}
-      />
-    <% end %>
   </div>
 
   <script :if={@user && @form.data}>
-    const posMarker = document.getElementById("new-position-indicator");
     const dropElement = document.getElementById("drop-target");
+    const planElement = document.getElementById("plan-container");
 
     function setPosition(event) {
       if (event.detail === 1) {
         const xInput = document.getElementById("x-pos-input");
         const yInput = document.getElementById("y-pos-input");
-        xInput.value = ((event.layerX - posMarker.width / 2) / event.target.width * 100).toFixed(2);
-        yInput.value = ((event.layerY - posMarker.height / 2) / event.target.height * 100).toFixed(2);
+        const rect = planElement.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 100;
+        const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+        xInput.value = Math.min(100, Math.max(0, x)).toFixed(2);
+        yInput.value = Math.min(100, Math.max(0, y)).toFixed(2);
 
         yInput.dispatchEvent(new Event("input", { 'bubbles': true }));
       }
@@ -45,6 +57,11 @@
       }
     }
 
+    dropElement.addEventListener("mousedown", (event) => {
+      if (event.detail > 1) {
+        event.preventDefault();
+      }
+    });
     dropElement.addEventListener("click", setPosition);
   </script>
 

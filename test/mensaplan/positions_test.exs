@@ -71,6 +71,19 @@ defmodule Mensaplan.PositionsTest do
       assert position.x == 75.0
     end
 
+    test "create_position/1 accepts 0.0 and 100.0 bounds and rejects out-of-range coordinates" do
+      user = AccountsFixtures.user_fixture()
+
+      assert {:ok, %Position{x: +0.0, y: 100.0}} =
+               Positions.create_position(%{x: 0.0, y: 100.0, owner_id: user.id})
+
+      assert {:error, %Ecto.Changeset{}} =
+               Positions.create_position(%{x: -0.1, y: 50.0, owner_id: user.id})
+
+      assert {:error, %Ecto.Changeset{}} =
+               Positions.create_position(%{x: 50.0, y: 100.1, owner_id: user.id})
+    end
+
     test "create_position/1 with invalid data returns error changeset" do
       assert {:error, %Ecto.Changeset{}} = Positions.create_position(@invalid_attrs)
     end

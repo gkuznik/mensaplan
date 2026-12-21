@@ -48,7 +48,7 @@ defmodule MensaplanWeb.CoreComponents do
         <img
           src={@avatar}
           alt={"Avatar of " <> (@user.name || "User")}
-          class={["w-12 h-12 rounded-full", @img_class]}
+          class={["w-12 h-12 max-w-none rounded-full", @img_class]}
           draggable="false"
         />
       </.tooltip>

@@ -8,7 +8,6 @@
 import Config
 
 config :mensaplan,
-  api_token: "secret",
   environment: config_env(),
   ecto_repos: [Mensaplan.Repo],
   generators: [timestamp_type: :utc_datetime]
