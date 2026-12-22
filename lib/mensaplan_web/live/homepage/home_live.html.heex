@@ -18,6 +18,8 @@
       <img
         src={@selected_canteen.image}
         alt={gettext("Top down view of %{canteen}", canteen: @selected_canteen.name)}
+        width="827"
+        height="827"
         draggable="false"
         class="w-[827px] max-w-full border-2 border-gray-500 rounded-md select-none"
       />
@@ -26,7 +28,7 @@
           <.avatar
             user={position}
             id={id}
-            class="absolute z-10 -translate-x-1/2 -translate-y-1/2 animate-marker-in transition-[top,left] duration-normal ease-out-expo hover:z-40"
+            class="absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-[top,left] duration-normal ease-out-expo"
             img_class="transition-shadow duration-fast shadow-sm hover:shadow-md"
             style={"top: #{position.y}%; left: #{position.x}%"}
           />

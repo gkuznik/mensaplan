@@ -33,16 +33,10 @@ module.exports = {
           "60%": { transform: "scale(1.15)" },
           "100%": { transform: "scale(1)" },
         },
-        "marker-in": {
-          "0%": { opacity: "0", transform: "translate(-50%, -50%) scale(0.6)" },
-          "70%": { opacity: "1", transform: "translate(-50%, -50%) scale(1.08)" },
-          "100%": { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
-        },
       },
       animation: {
         "fade-in-up": "fade-in-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both",
         pop: "pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "marker-in": "marker-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both",
       },
     },
   },
