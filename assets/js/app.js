@@ -23,6 +23,7 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mensaplan"
+import {PositionPicker} from "./position_picker"
 import {SharePosition} from "./share_position"
 import topbar from "../vendor/topbar"
 
@@ -30,7 +31,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, SharePosition},
+  hooks: {...colocatedHooks, PositionPicker, SharePosition},
 })
 
 // Show progress bar on live navigation and form submits
@@ -40,6 +41,20 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()
+
+// Auto-dismiss flashes when their CSS timer finishes; click-to-dismiss on static pages
+document.addEventListener("animationend", (e) => {
+  if (e.animationName !== "flash-timer") return
+  const flash = e.target.closest("[data-flash]")
+  if (!flash) return
+  if (flash.closest("[data-phx-main]")) flash.click()
+  else flash.remove()
+})
+
+document.addEventListener("click", (e) => {
+  const flash = e.target.closest("[data-flash]")
+  if (flash && !flash.closest("[data-phx-main]")) flash.remove()
+})
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

@@ -52,7 +52,7 @@ defmodule MensaplanWeb.Components.Tooltip do
   defp build_tooltip_attrs(assigns) do
     class = build_class(~w(
       z-50 pointer-events-none invisible opacity-0 scale-95 group-hover:visible group-hover:opacity-100 group-hover:scale-100 absolute text-xs rounded
-      text-center whitespace-nowrap py-1 px-2 transition-[opacity,transform] ease-out-expo delay-150 duration-normal
+      text-center whitespace-nowrap py-1 px-2 transition-[opacity,transform] ease-out-expo duration-fast
       #{classes(:color, assigns)}
       #{classes(:margin, assigns)}
       #{classes(:position, assigns)}

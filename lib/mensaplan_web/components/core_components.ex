@@ -235,21 +235,30 @@ defmodule MensaplanWeb.CoreComponents do
   attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
   attr :title, :string, default: nil
   attr :kind, :atom, values: [:info, :error], doc: "used for styling and flash lookup"
+
+  attr :auto_dismiss, :integer,
+    default: nil,
+    doc: "milliseconds before auto-dismissing (defaults to 4000 for :info)"
+
   attr :rest, :global, doc: "the arbitrary HTML attributes to add to the flash container"
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
   def flash(assigns) do
-    assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
+    assigns =
+      assigns
+      |> assign_new(:id, fn -> "flash-#{assigns.kind}" end)
+      |> assign(:dismiss_ms, assigns.auto_dismiss || if(assigns.kind == :info, do: 4000))
 
     ~H"""
     <div
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
       id={@id}
+      data-flash
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "fixed top-2 right-2 mr-2 w-80 sm:w-96 z-50 rounded-lg p-3 ring-1 animate-fade-in-up",
+        "group fixed top-2 right-2 mr-2 w-80 sm:w-96 z-50 overflow-hidden rounded-lg p-3 ring-1 animate-fade-in-up",
         @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
         @kind == :error && "bg-rose-50 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
       ]}
@@ -261,12 +270,24 @@ defmodule MensaplanWeb.CoreComponents do
         {@title}
       </p>
       <p class="mt-2 text-sm leading-5">{msg}</p>
-      <button type="button" class="group absolute top-1 right-1 p-2" aria-label={gettext("close")}>
+      <button
+        type="button"
+        class="group/close absolute top-1 right-1 p-2"
+        aria-label={gettext("close")}
+      >
         <.icon
           name="hero-x-mark-solid"
-          class="h-5 w-5 opacity-40 transition-opacity duration-fast group-hover:opacity-70"
+          class="h-5 w-5 opacity-40 transition-opacity duration-fast group-hover/close:opacity-70"
         />
       </button>
+      <div
+        :if={@dismiss_ms}
+        id={"#{@id}-progress-#{:erlang.phash2(msg)}"}
+        data-flash-progress
+        aria-hidden="true"
+        style={"animation: flash-timer #{@dismiss_ms}ms linear forwards"}
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-emerald-500/50 motion-reduce:opacity-0 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+      />
     </div>
     """
   end
@@ -365,7 +386,7 @@ defmodule MensaplanWeb.CoreComponents do
   attr :variant, :string, default: "primary", values: ~w(primary secondary outline danger ghost)
   attr :size, :string, default: "md", values: ~w(sm md lg)
   attr :class, :string, default: nil
-  attr :rest, :global, include: ~w(disabled form name value href navigate patch method)
+  attr :rest, :global, include: ~w(disabled download form name value href navigate patch method)
 
   slot :inner_block, required: true
 

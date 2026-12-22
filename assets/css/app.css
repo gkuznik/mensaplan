@@ -3,9 +3,18 @@
 @import "tailwindcss/utilities";
 
 /* This file is for your main application CSS */
+@keyframes flash-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @layer base {
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not([data-flash-progress]),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;

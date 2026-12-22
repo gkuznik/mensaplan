@@ -9,84 +9,46 @@
       show_name
     />
 
-    <div id="drop-target">
-      <div class="relative" id="plan-container" data-canteen={@selected_canteen.id}>
-        <img
-          src={@selected_canteen.image}
-          alt={gettext("Top down view of %{canteen}", canteen: @selected_canteen.name)}
-          draggable="false"
-          class="w-[827px] max-w-full border-2 border-gray-500 rounded-md select-none"
-        />
-        <div id="position-map" phx-update="stream">
-          <%= for {id, position} <- @streams.positions do %>
-            <% pos = "top: #{position.y}%; left: #{position.x}%" %>
-            <.avatar
-              user={position}
-              id={id}
-              class="absolute -translate-x-1/2 -translate-y-1/2 animate-marker-in transition-[top,left,transform] duration-normal ease-out-expo hover:z-20"
-              img_class="transition-transform duration-fast ease-out-expo hover:scale-110 shadow-sm"
-              style={pos}
-            />
-          <% end %>
-        </div>
-
-        <%= if @user && @form.data && @form[:canteen].value == @selected_canteen.id do %>
-          <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
-          <div
-            id="new-position-indicator"
-            class="absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2 transition-[top,left] duration-normal ease-out-expo pointer-events-none"
-            style={pos}
-          >
-            <span
-              class="absolute inset-0 rounded-full bg-blue-500/40 animate-pulse-ring"
-              aria-hidden="true"
-            />
-            <img
-              src={Mensaplan.Helpers.proxy_image(@user.avatar)}
-              draggable="false"
-              class="relative h-12 w-12 max-w-none object-cover ring-4 ring-blue-600 rounded-full shadow-md"
-            />
-          </div>
+    <div
+      class="relative"
+      id="plan-container"
+      data-canteen={@selected_canteen.id}
+      phx-hook={if @user && @form.data, do: "PositionPicker"}
+    >
+      <img
+        src={@selected_canteen.image}
+        alt={gettext("Top down view of %{canteen}", canteen: @selected_canteen.name)}
+        draggable="false"
+        class="w-[827px] max-w-full border-2 border-gray-500 rounded-md select-none"
+      />
+      <div id="position-map" phx-update="stream">
+        <%= for {id, position} <- @streams.positions do %>
+          <.avatar
+            user={position}
+            id={id}
+            class="absolute z-10 -translate-x-1/2 -translate-y-1/2 animate-marker-in transition-[top,left] duration-normal ease-out-expo hover:z-40"
+            img_class="transition-shadow duration-fast shadow-sm hover:shadow-md"
+            style={"top: #{position.y}%; left: #{position.x}%"}
+          />
         <% end %>
       </div>
+
+      <img
+        :if={@user && @form.data}
+        id="new-position-indicator"
+        phx-update="ignore"
+        src={Mensaplan.Helpers.proxy_image(@user.avatar)}
+        alt=""
+        draggable="false"
+        class={[
+          "absolute z-30 h-12 w-12 max-w-none object-cover ring-4 ring-blue-600 rounded-full shadow-md",
+          "-translate-x-1/2 -translate-y-1/2 transition-[top,left] duration-fast ease-out-expo pointer-events-none",
+          @form[:canteen].value != @selected_canteen.id && "hidden"
+        ]}
+        style={"top: #{@form[:y].value}%; left: #{@form[:x].value}%"}
+      />
     </div>
   </div>
-
-  <script :if={@user && @form.data}>
-    const dropElement = document.getElementById("drop-target");
-    const planElement = document.getElementById("plan-container");
-
-    function setPosition(event) {
-      const canteenInput = document.getElementById("canteen-input");
-      if (canteenInput && planElement.dataset.canteen) {
-        canteenInput.value = planElement.dataset.canteen;
-      }
-
-      if (event.detail === 1) {
-        const xInput = document.getElementById("x-pos-input");
-        const yInput = document.getElementById("y-pos-input");
-        const rect = planElement.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-
-        xInput.value = Math.min(100, Math.max(0, x)).toFixed(2);
-        yInput.value = Math.min(100, Math.max(0, y)).toFixed(2);
-
-        yInput.dispatchEvent(new Event("input", { 'bubbles': true }));
-      }
-      else {
-        const submitButton = document.getElementById("set-position");
-        submitButton.click();
-      }
-    }
-
-    dropElement.addEventListener("mousedown", (event) => {
-      if (event.detail > 1) {
-        event.preventDefault();
-      }
-    });
-    dropElement.addEventListener("click", setPosition);
-  </script>
 
   <div :if={@user} class="flex flex-wrap lg:flex-col justify-evenly ">
     <.simple_form
@@ -96,9 +58,14 @@
       id="pos-form"
     >
       <div class="hidden">
-        <.input type="number" field={@form[:x]} id="x-pos-input" />
-        <.input type="number" field={@form[:y]} id="y-pos-input" />
-        <.input type="text" field={@form[:canteen]} id="canteen-input" />
+        <input type="text" name={@form[:x].name} value={@form[:x].value} id="x-pos-input" />
+        <input type="text" name={@form[:y].name} value={@form[:y].value} id="y-pos-input" />
+        <input
+          type="text"
+          name={@form[:canteen].name}
+          value={@form[:canteen].value}
+          id="canteen-input"
+        />
       </div>
       <.input type="number" field={@form[:expires_in]} label={gettext("Disappears in [minutes]")} />
       <.input type="checkbox" field={@form[:public]} label={gettext("Public")} />
@@ -123,6 +90,7 @@
           variant="outline"
           id="share-position-btn"
           phx-hook="SharePosition"
+          data-show-modal={show_modal("share-position-modal")}
           data-x={@form[:x].value}
           data-y={@form[:y].value}
           data-canteen={@form[:canteen].value || @selected_canteen.id}
@@ -242,43 +210,21 @@
   />
 </.modal>
 
-<div
-  :if={@user}
-  id="share-position-modal"
-  phx-update="ignore"
-  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-normal ease-out"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="share-position-modal-title"
->
-  <div
-    data-share-panel
-    class="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-xl opacity-0 scale-95 transition-[opacity,transform] duration-normal ease-out-expo"
-  >
-    <div class="mb-3 flex items-center justify-between">
-      <h3 id="share-position-modal-title" class="text-base font-semibold text-gray-900">
-        {gettext("Share Position")}
-      </h3>
-      <.icon_button
-        data-share-close
-        class="text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-        aria-label={gettext("close")}
-      >
-        <.icon name="hero-x-mark-solid" class="h-5 w-5" />
-      </.icon_button>
-    </div>
-
+<.modal :if={@user} id="share-position-modal">
+  <div id="share-position-body" phx-update="ignore" class="mx-auto max-w-md">
+    <h3 class="mb-3 text-base font-semibold text-gray-900">
+      {gettext("Share Position")}
+    </h3>
     <img
       data-share-preview
       alt={gettext("Your position on the floor plan")}
       class="w-full rounded-lg border border-gray-200"
     />
-
     <p data-share-hint class="mt-3 text-center text-xs text-gray-500"></p>
-
-    <div class="mt-4 flex items-center justify-end gap-2">
+    <div class="mt-4">
       <.button
-        type="button"
+        href="#"
+        download
         data-share-download
         class="w-full inline-flex items-center justify-center gap-2"
       >
@@ -287,4 +233,4 @@
       </.button>
     </div>
   </div>
-</div>
+</.modal>

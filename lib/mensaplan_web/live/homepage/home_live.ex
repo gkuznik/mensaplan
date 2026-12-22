@@ -113,6 +113,7 @@ defmodule MensaplanWeb.HomeLive do
       socket
       |> delete_position(socket.assigns.user.id)
       |> assign(form: to_form(Ecto.Changeset.change(pos)))
+      |> push_event("position_cleared", %{x: pos.x, y: pos.y, canteen: pos.canteen})
 
     {:noreply, socket |> put_flash(:info, dgettext("messages", "Position cleared"))}
   end
@@ -136,6 +137,7 @@ defmodule MensaplanWeb.HomeLive do
 
         {:noreply,
          socket
+         |> assign(form: to_form(Ecto.Changeset.change(position)))
          |> put_position(position_to_map(position))
          |> put_flash(:info, dgettext("messages", "Position set"))}
 

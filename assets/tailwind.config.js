@@ -17,13 +17,11 @@ module.exports = {
         brand: "#3B82F6",
       },
       transitionDuration: {
-        fast: "150ms",
-        normal: "220ms",
-        slow: "320ms",
+        fast: "75ms",
+        normal: "150ms",
       },
       transitionTimingFunction: {
         "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
-        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
       keyframes: {
         "fade-in-up": {
@@ -40,16 +38,11 @@ module.exports = {
           "70%": { opacity: "1", transform: "translate(-50%, -50%) scale(1.08)" },
           "100%": { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
         },
-        "pulse-ring": {
-          "0%": { transform: "scale(1)", opacity: "0.55" },
-          "100%": { transform: "scale(1.65)", opacity: "0" },
-        },
       },
       animation: {
         "fade-in-up": "fade-in-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both",
         pop: "pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1)",
         "marker-in": "marker-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both",
-        "pulse-ring": "pulse-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite",
       },
     },
   },
