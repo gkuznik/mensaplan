@@ -32,6 +32,8 @@ defmodule MensaplanWeb.AdminControllerTest do
       body = html_response(conn, 200)
 
       assert body =~ ~s(name="canteen")
+      assert body =~ ~s(name="date")
+      assert body =~ ~s(name="end_date")
       assert body =~ "All canteens"
 
       for canteen <- Canteens.all() do
@@ -61,6 +63,50 @@ defmodule MensaplanWeb.AdminControllerTest do
 
       assert redirected_to(conn) == ~p"/admin"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Invalid date format"
+    end
+
+    test "rejects invalid end_date in fetch_dishes", %{conn: conn} do
+      {conn, _admin} = admin_conn(conn)
+
+      conn =
+        post(conn, ~p"/admin/fetch_dishes", %{
+          "date" => "2026-12-01",
+          "end_date" => "not-a-date",
+          "canteen" => Canteens.default_id()
+        })
+
+      assert redirected_to(conn) == ~p"/admin"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Invalid end date format"
+    end
+
+    test "rejects end_date before start date in fetch_dishes", %{conn: conn} do
+      {conn, _admin} = admin_conn(conn)
+
+      conn =
+        post(conn, ~p"/admin/fetch_dishes", %{
+          "date" => "2026-12-21",
+          "end_date" => "2026-12-01",
+          "canteen" => Canteens.default_id()
+        })
+
+      assert redirected_to(conn) == ~p"/admin"
+
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
+               "End date must be on or after start date."
+    end
+
+    test "rejects excessively large backfill ranges in fetch_dishes", %{conn: conn} do
+      {conn, _admin} = admin_conn(conn)
+
+      conn =
+        post(conn, ~p"/admin/fetch_dishes", %{
+          "date" => "2010-01-01",
+          "end_date" => "2026-12-21",
+          "canteen" => Canteens.default_id()
+        })
+
+      assert redirected_to(conn) == ~p"/admin"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Date range is too large"
     end
   end
 
