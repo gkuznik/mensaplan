@@ -83,7 +83,8 @@ defmodule MensaplanWeb.CoreComponents do
           <% active = canteen.id == @selected_canteen.id %>
           <% count = Map.get(@counts, canteen.id, 0) %>
           <% tab_classes = [
-            "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 border",
+            "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold border",
+            "transition-[background-color,color,border-color,transform,box-shadow] duration-fast ease-out-expo active:scale-[0.97]",
             if(active,
               do: "bg-blue-600 text-white border-blue-600 shadow-sm",
               else: "bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200"
@@ -98,25 +99,7 @@ defmodule MensaplanWeb.CoreComponents do
               title={canteen.name}
               class={tab_classes}
             >
-              <span
-                :if={canteen.floor}
-                class={[
-                  "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide",
-                  if(active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
-                ]}
-              >
-                {canteen.floor}
-              </span>
-              <span>{canteen.short_name}</span>
-              <span
-                :if={count > 0}
-                class={[
-                  "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold",
-                  if(active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
-                ]}
-              >
-                {count}
-              </span>
+              <.canteen_tab_content canteen={canteen} active={active} count={count} />
             </.link>
           <% else %>
             <button
@@ -129,25 +112,7 @@ defmodule MensaplanWeb.CoreComponents do
               phx-value-canteen={canteen.id}
               class={tab_classes}
             >
-              <span
-                :if={canteen.floor}
-                class={[
-                  "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide",
-                  if(active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
-                ]}
-              >
-                {canteen.floor}
-              </span>
-              <span>{canteen.short_name}</span>
-              <span
-                :if={count > 0}
-                class={[
-                  "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold",
-                  if(active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
-                ]}
-              >
-                {count}
-              </span>
+              <.canteen_tab_content canteen={canteen} active={active} count={count} />
             </button>
           <% end %>
         <% end %>
@@ -157,6 +122,34 @@ defmodule MensaplanWeb.CoreComponents do
         {@selected_canteen.name}
       </p>
     </div>
+    """
+  end
+
+  attr :canteen, :map, required: true
+  attr :active, :boolean, required: true
+  attr :count, :integer, required: true
+
+  defp canteen_tab_content(assigns) do
+    ~H"""
+    <span
+      :if={@canteen.floor}
+      class={[
+        "rounded px-1.5 py-0.5 text-xs font-bold tracking-wide transition-colors duration-fast",
+        if(@active, do: "bg-blue-500 text-white", else: "bg-gray-200 text-gray-600")
+      ]}
+    >
+      {@canteen.floor}
+    </span>
+    <span>{@canteen.short_name}</span>
+    <span
+      :if={@count > 0}
+      class={[
+        "inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-bold tabular-nums transition-colors duration-fast",
+        if(@active, do: "bg-white/20 text-white", else: "bg-blue-100 text-blue-700")
+      ]}
+    >
+      {@count}
+    </span>
     """
   end
 
@@ -256,7 +249,7 @@ defmodule MensaplanWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "fixed top-2 right-2 mr-2 w-80 sm:w-96 z-50 rounded-lg p-3 ring-1",
+        "fixed top-2 right-2 mr-2 w-80 sm:w-96 z-50 rounded-lg p-3 ring-1 animate-fade-in-up",
         @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
         @kind == :error && "bg-rose-50 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
       ]}
@@ -269,7 +262,10 @@ defmodule MensaplanWeb.CoreComponents do
       </p>
       <p class="mt-2 text-sm leading-5">{msg}</p>
       <button type="button" class="group absolute top-1 right-1 p-2" aria-label={gettext("close")}>
-        <.icon name="hero-x-mark-solid" class="h-5 w-5 opacity-40 group-hover:opacity-70" />
+        <.icon
+          name="hero-x-mark-solid"
+          class="h-5 w-5 opacity-40 transition-opacity duration-fast group-hover:opacity-70"
+        />
       </button>
     </div>
     """
@@ -354,26 +350,98 @@ defmodule MensaplanWeb.CoreComponents do
   end
 
   @doc """
-  Renders a button.
+  Renders a button or button-styled link.
+
+  When `href`, `navigate`, or `patch` is provided, renders a `<.link>` with the
+  same styling and motion behavior as a `<button>`.
 
   ## Examples
 
       <.button>Send!</.button>
-      <.button phx-click="go" class="ml-2">Send!</.button>
+      <.button variant="secondary" phx-click="go" class="ml-2">Send!</.button>
+      <.button href="/auth/discord" size="lg">Sign In</.button>
   """
   attr :type, :string, default: nil
+  attr :variant, :string, default: "primary", values: ~w(primary secondary outline danger ghost)
+  attr :size, :string, default: "md", values: ~w(sm md lg)
   attr :class, :string, default: nil
-  attr :rest, :global, include: ~w(disabled form name value)
+  attr :rest, :global, include: ~w(disabled form name value href navigate patch method)
 
   slot :inner_block, required: true
 
-  def button(assigns) do
+  def button(%{rest: rest} = assigns) do
+    assigns =
+      assign(assigns, :classes, [
+        "phx-submit-loading:opacity-75 inline-flex items-center justify-center rounded-lg font-semibold leading-6",
+        "transition-[background-color,color,border-color,transform,box-shadow] duration-fast ease-out-expo",
+        "active:scale-[0.98] disabled:active:scale-100",
+        button_size_classes(assigns.size),
+        button_variant_classes(assigns.variant),
+        assigns.class
+      ])
+
+    if rest[:href] || rest[:navigate] || rest[:patch] do
+      ~H"""
+      <.link class={@classes} {@rest}>
+        {render_slot(@inner_block)}
+      </.link>
+      """
+    else
+      ~H"""
+      <button type={@type} class={@classes} {@rest}>
+        {render_slot(@inner_block)}
+      </button>
+      """
+    end
+  end
+
+  defp button_size_classes("sm"), do: "py-1.5 px-2.5 text-xs"
+  defp button_size_classes("md"), do: "py-2 px-3 text-sm"
+  defp button_size_classes("lg"), do: "py-3 sm:py-2 px-6 text-sm"
+
+  defp button_variant_classes("primary"),
+    do: "bg-blue-500 hover:bg-blue-600 text-white active:text-white/80"
+
+  defp button_variant_classes("secondary"),
+    do: "bg-gray-200/75 hover:bg-gray-300/80 text-gray-900"
+
+  defp button_variant_classes("outline"),
+    do: "bg-gray-100 hover:bg-gray-200 text-gray-900 border border-gray-300"
+
+  defp button_variant_classes("danger"),
+    do: "bg-red-600 hover:bg-red-700 text-white active:text-white/80"
+
+  defp button_variant_classes("ghost"),
+    do: "bg-transparent hover:bg-gray-100 text-gray-700"
+
+  @doc """
+  Renders an icon-only interactive button.
+
+  ## Examples
+
+      <.icon_button aria-label="Like" phx-click="like">
+        <.icon name="hero-hand-thumb-up" />
+      </.icon_button>
+  """
+  attr :type, :string, default: "button"
+  attr :active, :boolean, default: false
+  attr :class, :string, default: nil
+  attr :rest, :global, include: ~w(disabled form name value title)
+
+  slot :inner_block, required: true
+
+  def icon_button(assigns) do
     ~H"""
     <button
       type={@type}
       class={[
-        "phx-submit-loading:opacity-75 rounded-lg bg-blue-500 hover:bg-blue-600",
-        "text-button text-white active:text-white/80",
+        "inline-flex items-center justify-center rounded-lg p-1.5",
+        "transition-[background-color,color,transform,opacity] duration-fast ease-out-expo",
+        "hover:scale-105 active:scale-90 phx-click-loading:scale-95 phx-click-loading:opacity-60",
+        if(@active,
+          do: "text-blue-600 hover:bg-blue-50",
+          else: "text-zinc-600 hover:bg-zinc-100 hover:text-blue-600"
+        ),
         @class
       ]}
       {@rest}
@@ -631,7 +699,11 @@ defmodule MensaplanWeb.CoreComponents do
           phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}
           class="relative divide-y divide-zinc-100 border-t border-zinc-200 text-sm leading-6 text-zinc-700"
         >
-          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="hover:bg-zinc-50">
+          <tr
+            :for={row <- @rows}
+            id={@row_id && @row_id.(row)}
+            class="transition-colors duration-fast hover:bg-zinc-50"
+          >
             <td
               :for={{col, i} <- Enum.with_index(@col)}
               phx-click={@row_click && @row_click.(row)}
@@ -648,7 +720,7 @@ defmodule MensaplanWeb.CoreComponents do
               <div class="relative whitespace-nowrap py-4 text-right text-sm font-medium">
                 <span
                   :for={action <- @action}
-                  class="relative mr-2 last:mr-0 font-semibold leading-6 text-zinc-900 hover:text-blue-500"
+                  class="relative mr-2 last:mr-0 font-semibold leading-6 text-zinc-900 transition-colors duration-fast hover:text-blue-500"
                 >
                   {render_slot(action, @row_item.(row))}
                 </span>
@@ -701,9 +773,12 @@ defmodule MensaplanWeb.CoreComponents do
     <div class="mt-16">
       <.link
         navigate={@navigate}
-        class="text-sm font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
+        class="group inline-flex items-center gap-1 text-sm font-semibold leading-6 text-zinc-900 transition-colors duration-fast hover:text-zinc-700"
       >
-        <.icon name="hero-arrow-left-solid" class="h-3 w-3" />
+        <.icon
+          name="hero-arrow-left-solid"
+          class="h-3 w-3 transition-transform duration-fast ease-out-expo group-hover:-translate-x-0.5"
+        />
         {render_slot(@inner_block)}
       </.link>
     </div>
@@ -743,7 +818,7 @@ defmodule MensaplanWeb.CoreComponents do
     JS.show(js,
       to: selector,
       transition:
-        {"transition-all transform ease-out duration-300",
+        {"transition-[opacity,transform] ease-out-expo duration-normal",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
          "opacity-100 translate-y-0 sm:scale-100"}
     )
@@ -754,7 +829,7 @@ defmodule MensaplanWeb.CoreComponents do
       to: selector,
       time: 200,
       transition:
-        {"transition-all transform ease-in duration-200",
+        {"transition-[opacity,transform] ease-in duration-fast",
          "opacity-100 translate-y-0 sm:scale-100",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"}
     )
@@ -765,7 +840,7 @@ defmodule MensaplanWeb.CoreComponents do
     |> JS.show(to: "##{id}")
     |> JS.show(
       to: "##{id}-bg",
-      transition: {"transition-all transform ease-out duration-300", "opacity-0", "opacity-100"}
+      transition: {"transition-opacity ease-out duration-normal", "opacity-0", "opacity-100"}
     )
     |> show("##{id}-container")
     |> JS.add_class("overflow-hidden", to: "body")
@@ -776,7 +851,7 @@ defmodule MensaplanWeb.CoreComponents do
     js
     |> JS.hide(
       to: "##{id}-bg",
-      transition: {"transition-all transform ease-in duration-200", "opacity-100", "opacity-0"}
+      transition: {"transition-opacity ease-in duration-fast", "opacity-100", "opacity-0"}
     )
     |> hide("##{id}-container")
     |> JS.hide(to: "##{id}", transition: {"block", "block", "hidden"})

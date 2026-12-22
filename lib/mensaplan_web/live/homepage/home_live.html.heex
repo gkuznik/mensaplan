@@ -23,7 +23,8 @@
             <.avatar
               user={position}
               id={id}
-              class="absolute -translate-x-1/2 -translate-y-1/2"
+              class="absolute -translate-x-1/2 -translate-y-1/2 animate-marker-in transition-[top,left,transform] duration-normal ease-out-expo hover:z-20"
+              img_class="transition-transform duration-fast ease-out-expo hover:scale-110 shadow-sm"
               style={pos}
             />
           <% end %>
@@ -31,13 +32,21 @@
 
         <%= if @user && @form.data && @form[:canteen].value == @selected_canteen.id do %>
           <% pos = "top: #{@form[:y].value}%; left: #{@form[:x].value}%" %>
-          <img
-            src={Mensaplan.Helpers.proxy_image(@user.avatar)}
+          <div
             id="new-position-indicator"
-            draggable="false"
-            class="absolute h-12 ring-4 ring-blue-600 rounded-full -translate-x-1/2 -translate-y-1/2"
+            class="absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2 transition-[top,left] duration-normal ease-out-expo pointer-events-none"
             style={pos}
-          />
+          >
+            <span
+              class="absolute inset-0 rounded-full bg-blue-500/40 animate-pulse-ring"
+              aria-hidden="true"
+            />
+            <img
+              src={Mensaplan.Helpers.proxy_image(@user.avatar)}
+              draggable="false"
+              class="relative h-12 w-12 max-w-none object-cover ring-4 ring-blue-600 rounded-full shadow-md"
+            />
+          </div>
         <% end %>
       </div>
     </div>
@@ -96,8 +105,8 @@
       <:actions>
         <.button
           type="button"
+          variant="secondary"
           phx-click="position_clear"
-          class="!bg-gray-200/75 hover:!bg-gray-300/80 !text-gray-900"
         >
           {gettext("Clear Position")}
         </.button>
@@ -111,6 +120,7 @@
       <:actions>
         <.button
           type="button"
+          variant="outline"
           id="share-position-btn"
           phx-hook="SharePosition"
           data-x={@form[:x].value}
@@ -149,7 +159,7 @@
           data-hint-fallback={
             gettext("Long-press or right-click the image to share/copy, or download below.")
           }
-          class="w-full inline-flex items-center justify-center gap-2 !bg-gray-100 hover:!bg-gray-200 !text-gray-900 border border-gray-300"
+          class="w-full inline-flex items-center justify-center gap-2"
         >
           <.icon name="hero-share" class="h-4 w-4" />
           <span data-share-label>{gettext("Share Position")}</span>
@@ -236,24 +246,26 @@
   :if={@user}
   id="share-position-modal"
   phx-update="ignore"
-  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-normal ease-out"
   role="dialog"
   aria-modal="true"
   aria-labelledby="share-position-modal-title"
 >
-  <div class="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+  <div
+    data-share-panel
+    class="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-xl opacity-0 scale-95 transition-[opacity,transform] duration-normal ease-out-expo"
+  >
     <div class="mb-3 flex items-center justify-between">
       <h3 id="share-position-modal-title" class="text-base font-semibold text-gray-900">
         {gettext("Share Position")}
       </h3>
-      <button
-        type="button"
+      <.icon_button
         data-share-close
-        class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+        class="text-gray-400 hover:bg-gray-100 hover:text-gray-600"
         aria-label={gettext("close")}
       >
         <.icon name="hero-x-mark-solid" class="h-5 w-5" />
-      </button>
+      </.icon_button>
     </div>
 
     <img

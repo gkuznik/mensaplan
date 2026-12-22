@@ -217,7 +217,7 @@ defmodule MensaplanWeb.DishHTML do
 
           <div
             data-chart-tooltip
-            class="pointer-events-none hidden absolute z-10 rounded-md border border-zinc-200 bg-white/95 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur-sm whitespace-nowrap"
+            class="pointer-events-none opacity-0 scale-95 absolute z-10 rounded-md border border-zinc-200 bg-white/95 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur-sm whitespace-nowrap transition-[opacity,transform,left,top] duration-fast ease-out-expo"
           >
             <div class="flex items-center gap-1.5 font-semibold text-zinc-900">
               <span data-tt-price></span>
@@ -258,7 +258,8 @@ defmodule MensaplanWeb.DishHTML do
             };
 
             const hide = () => {
-              tooltip.classList.add("hidden");
+              tooltip.classList.remove("opacity-100", "scale-100");
+              tooltip.classList.add("opacity-0", "scale-95");
               highlight.classList.add("hidden");
               activeDot.classList.add("hidden");
             };
@@ -289,7 +290,8 @@ defmodule MensaplanWeb.DishHTML do
                   ttDelta.className = "hidden";
                 }
 
-                tooltip.classList.remove("hidden");
+                tooltip.classList.remove("opacity-0", "scale-95");
+                tooltip.classList.add("opacity-100", "scale-100");
                 const rect = root.getBoundingClientRect();
                 const pxX = (dotX / vb.width) * rect.width;
                 const pxY = (dotY / vb.height) * rect.height;

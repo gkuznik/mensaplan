@@ -10,7 +10,7 @@
 <form
   id="dishes-filter-form"
   phx-change="apply"
-  class="flex flex-wrap items-center justify-center gap-2 sm:gap-4"
+  class="peer flex flex-wrap items-center justify-center gap-2 sm:gap-4"
 >
   <input type="hidden" name="canteen" value={@selected_canteen.id} />
   <label>
@@ -79,6 +79,12 @@
       <option value="amount" selected={@sort == "amount"}>{gettext("Occurrences")}</option>
     </select>
   </label>
+  <span
+    class="hidden phx-change-loading:inline-flex items-center text-blue-500"
+    aria-hidden="true"
+  >
+    <.icon name="hero-arrow-path" class="h-4 w-4 animate-spin" />
+  </span>
   <noscript>
     <.button>
       {gettext("Apply")}
@@ -86,9 +92,61 @@
   </noscript>
 </form>
 
-<.live_component
-  id={:dishes}
-  module={MensaplanWeb.DishesLive.DishesComponent}
-  user={@user}
-  dishes={@streams.dishes}
-/>
+<div
+  id="dishes-list-wrapper"
+  phx-hook=".DishesTransition"
+  data-filter-key={"#{@selected_canteen.id}|#{@category}|#{@sort}"}
+  class="transition-opacity duration-fast peer-[.phx-change-loading]:opacity-75"
+>
+  <.live_component
+    id={:dishes}
+    module={MensaplanWeb.DishesLive.DishesComponent}
+    user={@user}
+    dishes={@streams.dishes}
+  />
+</div>
+
+<script :type={Phoenix.LiveView.ColocatedHook} name=".DishesTransition">
+  export default {
+    mounted() {
+      this.lastKey = this.el.dataset.filterKey
+      this.animations = []
+    },
+    updated() {
+      const nextKey = this.el.dataset.filterKey
+      if (nextKey === this.lastKey) return
+      this.lastKey = nextKey
+
+      this.cancelAnimations()
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+      const rows = this.el.querySelectorAll("tbody tr")
+      const limit = Math.min(rows.length, 15)
+      for (let i = 0; i < limit; i++) {
+        const anim = rows[i].animate(
+          [
+            { opacity: 0.45, transform: "translateY(4px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          {
+            duration: 140,
+            delay: i * 10,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "backwards",
+          }
+        )
+        this.animations.push(anim)
+      }
+    },
+    destroyed() {
+      this.cancelAnimations()
+    },
+    cancelAnimations() {
+      for (const anim of this.animations) {
+        anim.cancel()
+      }
+      this.animations = []
+    },
+  }
+</script>

@@ -1,18 +1,27 @@
 <% user = Plug.Conn.get_session(@conn, :user) %>
 
 <div class="flex flex-col sm:flex-row font-semibold sm:ml-4 justify-evenly">
-  <a class="p-4 sm:py-2 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded" href="/">
+  <a
+    class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
+    href="/"
+  >
     {gettext("Home")}
   </a>
-  <a class="p-4 sm:py-2 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded" href="/dishes">
+  <a
+    class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
+    href="/dishes"
+  >
     {gettext("Dishes")}
   </a>
-  <a class="p-4 sm:py-2 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded" href="/about">
+  <a
+    class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
+    href="/about"
+  >
     {gettext("About")}
   </a>
   <a
     :if={MensaplanWeb.AccessControl.admin?(user)}
-    class="p-4 sm:py-2 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded"
+    class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
     href={~p"/admin"}
   >
     Admin
@@ -22,7 +31,7 @@
 <% locale = Gettext.get_locale(MensaplanWeb.Gettext) %>
 <a
   :if={locale != "de"}
-  class="inline-block sm:ml-auto mt-auto sm:mb-auto p-4 sm:py-2 rounded hover:bg-blue-100"
+  class="inline-block sm:ml-auto mt-auto sm:mb-auto p-4 sm:py-2 rounded transition-colors duration-fast hover:bg-blue-100"
   href={change_locale(@conn, locale, "de")}
   onclick="document.cookie = 'locale=de; path=/; expires=' + new Date(Date.now() + 31536000000).toUTCString();"
   title="German"
@@ -31,7 +40,7 @@
 </a>
 <a
   :if={locale == "de"}
-  class="inline-block sm:ml-auto mt-auto sm:mb-auto p-4 sm:py-2 rounded hover:bg-blue-100"
+  class="inline-block sm:ml-auto mt-auto sm:mb-auto p-4 sm:py-2 rounded transition-colors duration-fast hover:bg-blue-100"
   href={change_locale(@conn, locale, "en")}
   onclick="document.cookie = 'locale=en; path=/; expires=' + new Date(Date.now() + 31536000000).toUTCString();"
   title="English"
@@ -40,20 +49,21 @@
 </a>
 
 <%= if user do %>
-  <a href="/settings" class="p-4 sm:py-2 rounded hover:bg-blue-100" title="Settings">
-    <.avatar user={user} img_class="h-9 w-9" />
-  </a>
   <a
-    href={~p"/auth/logout"}
-    class="m-2 py-3 sm:py-2 px-6 text-button bg-red-600 hover:bg-red-700 text-white"
+    href="/settings"
+    class="p-4 sm:py-2 rounded transition-colors duration-fast hover:bg-blue-100"
+    title="Settings"
   >
+    <.avatar
+      user={user}
+      img_class="h-9 w-9 transition-transform duration-fast ease-out-expo hover:scale-105"
+    />
+  </a>
+  <.button href={~p"/auth/logout"} variant="danger" size="lg" class="m-2">
     {gettext("Log out")}
-  </a>
+  </.button>
 <% else %>
-  <a
-    class="m-2 sm:m-3 py-3 sm:py-2 px-6 text-button bg-blue-500 hover:bg-blue-600 text-white focus:outline-offset-2"
-    href="/auth/discord"
-  >
+  <.button href="/auth/discord" size="lg" class="m-2 sm:m-3 focus:outline-offset-2">
     {gettext("Sign In")}
-  </a>
+  </.button>
 <% end %>

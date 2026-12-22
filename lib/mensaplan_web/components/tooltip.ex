@@ -51,11 +51,12 @@ defmodule MensaplanWeb.Components.Tooltip do
 
   defp build_tooltip_attrs(assigns) do
     class = build_class(~w(
-      z-50 invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute text-xs rounded
-      text-center whitespace-nowrap py-1 px-2 transition-all ease-in-out delay-150 duration-300
+      z-50 pointer-events-none invisible opacity-0 scale-95 group-hover:visible group-hover:opacity-100 group-hover:scale-100 absolute text-xs rounded
+      text-center whitespace-nowrap py-1 px-2 transition-[opacity,transform] ease-out-expo delay-150 duration-normal
       #{classes(:color, assigns)}
       #{classes(:margin, assigns)}
       #{classes(:position, assigns)}
+      #{classes(:motion, assigns)}
       #{classes(:variant, assigns)}
       #{Map.get(assigns, :extend_class)}
     ))
@@ -71,7 +72,10 @@ defmodule MensaplanWeb.Components.Tooltip do
   ### CSS Classes ##########################
 
   # Color
-  defp classes(:color, %{color: color}), do: "bg-#{color}-800 text-#{color}-200"
+  defp classes(:color, %{color: "slate"}), do: "bg-slate-800 text-slate-200"
+  defp classes(:color, %{color: "zinc"}), do: "bg-zinc-800 text-zinc-100"
+  defp classes(:color, %{color: "blue"}), do: "bg-blue-800 text-blue-100"
+  defp classes(:color, _), do: "bg-slate-800 text-slate-200"
 
   # Margin
   defp classes(:margin, %{position: "bottom_end"}), do: "mt-3"
@@ -100,6 +104,19 @@ defmodule MensaplanWeb.Components.Tooltip do
   defp classes(:position, %{position: "top_end"}), do: "bottom-full right-0"
   defp classes(:position, %{position: "top_start"}), do: "bottom-full left-0"
   defp classes(:position, %{position: "top"}), do: "bottom-full left-1/2 -translate-x-1/2"
+
+  # Motion offset (subtle lift into place without clobbering centering translate)
+  defp classes(:motion, %{position: pos}) when pos in ["top", "top_start", "top_end"],
+    do: "translate-y-1 group-hover:translate-y-0"
+
+  defp classes(:motion, %{position: pos}) when pos in ["bottom", "bottom_start", "bottom_end"],
+    do: "-translate-y-1 group-hover:translate-y-0"
+
+  defp classes(:motion, %{position: pos}) when pos in ["left", "left_start", "left_end"],
+    do: "translate-x-1 group-hover:translate-x-0"
+
+  defp classes(:motion, %{position: pos}) when pos in ["right", "right_start", "right_end"],
+    do: "-translate-x-1 group-hover:translate-x-0"
 
   # Variant
   defp classes(:variant, %{color: color, position: position, variant: "arrow"}) do

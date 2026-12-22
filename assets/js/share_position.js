@@ -354,6 +354,7 @@ export const SharePosition = {
   mounted() {
     this._resetTimer = null
     this._prepareTimer = null
+    this._closeTimer = null
     this._busy = false
     this._prepared = null
     this._prepareInFlight = null
@@ -423,6 +424,9 @@ export const SharePosition = {
     if (this._prepareTimer) {
       clearTimeout(this._prepareTimer)
     }
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer)
+    }
   },
 
   openPreviewModal(prepared, copied) {
@@ -451,19 +455,47 @@ export const SharePosition = {
           "Long-press or right-click the image to share/copy, or download below."
     }
 
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer)
+      this._closeTimer = null
+    }
     this._modalEl.classList.remove("hidden")
     this._modalEl.classList.add("flex")
+    const panelEl = this._modalEl.querySelector("[data-share-panel]")
+    requestAnimationFrame(() => {
+      if (!this._modalEl) return
+      this._modalEl.classList.remove("opacity-0")
+      this._modalEl.classList.add("opacity-100")
+      if (panelEl) {
+        panelEl.classList.remove("opacity-0", "scale-95")
+        panelEl.classList.add("opacity-100", "scale-100")
+      }
+    })
     window.addEventListener("keydown", this._onKeydown)
   },
 
   closePreviewModal() {
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer)
+      this._closeTimer = null
+    }
     if (this._modalEl) {
-      this._modalEl.classList.add("hidden")
-      this._modalEl.classList.remove("flex")
-      const previewImg = this._modalEl.querySelector("[data-share-preview]")
-      if (previewImg) {
-        previewImg.removeAttribute("src")
+      const modalEl = this._modalEl
+      const panelEl = modalEl.querySelector("[data-share-panel]")
+      modalEl.classList.remove("opacity-100")
+      modalEl.classList.add("opacity-0")
+      if (panelEl) {
+        panelEl.classList.remove("opacity-100", "scale-100")
+        panelEl.classList.add("opacity-0", "scale-95")
       }
+      this._closeTimer = setTimeout(() => {
+        modalEl.classList.add("hidden")
+        modalEl.classList.remove("flex")
+        const previewImg = modalEl.querySelector("[data-share-preview]")
+        if (previewImg) {
+          previewImg.removeAttribute("src")
+        }
+      }, 220)
     }
     if (this._previewObjectUrl) {
       URL.revokeObjectURL(this._previewObjectUrl)
@@ -533,6 +565,9 @@ export const SharePosition = {
   schedulePrepare(delayMs = 50) {
     if (this._prepareTimer) {
       clearTimeout(this._prepareTimer)
+    }
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer)
     }
     this._prepareTimer = setTimeout(() => {
       this.prepareImage().catch(() => {

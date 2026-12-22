@@ -21,9 +21,19 @@
         <option value={canteen.id}>{canteen.short_name}</option>
       <% end %>
     </select>
-    <input type="date" name="date" class="rounded-lg border-gray-400" />
+    <label class="flex items-center gap-1 text-sm">
+      <span>From</span>
+      <input type="date" name="date" class="rounded-lg border-gray-400" />
+    </label>
+    <label class="flex items-center gap-1 text-sm">
+      <span>To</span>
+      <input type="date" name="end_date" class="rounded-lg border-gray-400" />
+    </label>
     <.button>Fetch dishes</.button>
   </form>
+  <p class="text-xs text-gray-500">
+    Fetches full ISO weeks. Leave "To" blank for a single week; ranges over 12 weeks run in the background.
+  </p>
 
   <h2 class="text-xl font-bold mt-4">Information</h2>
 
