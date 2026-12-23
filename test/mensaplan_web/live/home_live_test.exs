@@ -161,4 +161,53 @@ defmodule MensaplanWeb.HomeLiveTest do
              "#share-position-btn[data-share-text*='Live-Position hier ansehen:']"
            )
   end
+
+  test "repeated and back-to-back flashes get fresh DOM ids so the timer resets", %{conn: conn} do
+    user = user_fixture(%{name: "Flash User"})
+    conn = init_test_session(conn, %{user: user})
+    {:ok, view, _html} = live(conn, ~p"/en")
+
+    flash_id = fn html ->
+      [id] =
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("[data-flash][id^='flash-info-']")
+        |> LazyHTML.attribute("id")
+
+      id
+    end
+
+    # First save -> shows flash with unique DOM id
+    html1 =
+      view
+      |> form("#pos-form", %{
+        position: %{x: 10.0, y: 20.0, expires_in: 60, public: true, canteen: "mensa-garching"}
+      })
+      |> render_submit()
+
+    assert html1 =~ "Position set"
+    id1 = flash_id.(html1)
+
+    # Repeated identical flash while active -> new DOM id resets animation & timer
+    html2 =
+      view
+      |> form("#pos-form", %{
+        position: %{x: 15.0, y: 25.0, expires_in: 60, public: true, canteen: "mensa-garching"}
+      })
+      |> render_submit()
+
+    assert html2 =~ "Position set"
+    id2 = flash_id.(html2)
+    assert id2 != id1
+
+    # Different :info flash replaces active one with another fresh DOM id
+    html3 = render_click(view, "position_clear", %{})
+    assert html3 =~ "Position cleared"
+    id3 = flash_id.(html3)
+    assert id3 != id2
+
+    # Clicking the flash clears it
+    view |> element("##{id3}") |> render_click()
+    refute has_element?(view, "[data-flash][id^='flash-info-']")
+  end
 end

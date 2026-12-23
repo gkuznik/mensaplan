@@ -22,7 +22,7 @@ defmodule MensaplanWeb.DishesLive.DishesComponent do
             <p class="transition-colors duration-fast group-hover:text-blue-600">
               {Dish.get_locale_name(dish)}
             </p>
-            <p class="text-sm text-gray-500">
+            <p class="text-xs text-gray-500">
               {Gettext.dgettext(MensaplanWeb.Gettext, "dishes", dish.category)}
             </p>
           </.link>
@@ -33,22 +33,22 @@ defmodule MensaplanWeb.DishesLive.DishesComponent do
         <:col :let={{_id, dish}} :if={!@user} label={gettext("Dishlikes")}>{dish.likes}</:col>
 
         <:action :let={{_id, dish}} :if={@user}>
-          <%= if dish.user_likes > 0 do %>
-            <.icon_button
-              active
-              aria-label={gettext("Remove like")}
-              phx-click={JS.push("dish_unlike", value: %{id: dish.id}, target: @myself)}
-            >
-              <.icon name="hero-hand-thumb-up-solid" class="animate-pop" />
-            </.icon_button>
-          <% else %>
-            <.icon_button
-              aria-label={gettext("Like")}
-              phx-click={JS.push("dish_like", value: %{id: dish.id, like: true}, target: @myself)}
-            >
-              <.icon name="hero-hand-thumb-up" />
-            </.icon_button>
-          <% end %>
+          <% liked = dish.user_likes > 0 %>
+          <.icon_button
+            active={liked}
+            aria-label={if(liked, do: gettext("Remove like"), else: gettext("Like"))}
+            phx-click={
+              if(liked,
+                do: JS.push("dish_unlike", value: %{id: dish.id}, target: @myself),
+                else: JS.push("dish_like", value: %{id: dish.id, like: true}, target: @myself)
+              )
+            }
+          >
+            <.icon
+              name={if(liked, do: "hero-hand-thumb-up-solid", else: "hero-hand-thumb-up")}
+              class={["h-5 w-5 sm:h-6 sm:w-6", liked && "animate-pop"]}
+            />
+          </.icon_button>
         </:action>
         <:action :let={{_id, dish}} :if={@user}>
           <.tooltip content="Dishlikes">
@@ -56,22 +56,22 @@ defmodule MensaplanWeb.DishesLive.DishesComponent do
           </.tooltip>
         </:action>
         <:action :let={{_id, dish}} :if={@user}>
-          <%= if dish.user_likes < 0 do %>
-            <.icon_button
-              active
-              aria-label={gettext("Remove dislike")}
-              phx-click={JS.push("dish_unlike", value: %{id: dish.id}, target: @myself)}
-            >
-              <.icon name="hero-hand-thumb-down-solid" class="animate-pop" />
-            </.icon_button>
-          <% else %>
-            <.icon_button
-              aria-label={gettext("Dislike")}
-              phx-click={JS.push("dish_like", value: %{id: dish.id, like: false}, target: @myself)}
-            >
-              <.icon name="hero-hand-thumb-down" />
-            </.icon_button>
-          <% end %>
+          <% disliked = dish.user_likes < 0 %>
+          <.icon_button
+            active={disliked}
+            aria-label={if(disliked, do: gettext("Remove dislike"), else: gettext("Dislike"))}
+            phx-click={
+              if(disliked,
+                do: JS.push("dish_unlike", value: %{id: dish.id}, target: @myself),
+                else: JS.push("dish_like", value: %{id: dish.id, like: false}, target: @myself)
+              )
+            }
+          >
+            <.icon
+              name={if(disliked, do: "hero-hand-thumb-down-solid", else: "hero-hand-thumb-down")}
+              class={["h-5 w-5 sm:h-6 sm:w-6", disliked && "animate-pop"]}
+            />
+          </.icon_button>
         </:action>
       </.table>
     </div>

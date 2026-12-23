@@ -245,34 +245,43 @@ defmodule MensaplanWeb.CoreComponents do
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
   def flash(assigns) do
+    assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
+
+    dom_id =
+      case Phoenix.Flash.get(assigns.flash, "#{assigns.kind}_id") do
+        nil -> assigns.id
+        nonce -> "#{assigns.id}-#{nonce}"
+      end
+
     assigns =
       assigns
-      |> assign_new(:id, fn -> "flash-#{assigns.kind}" end)
+      |> assign(:dom_id, dom_id)
       |> assign(:dismiss_ms, assigns.auto_dismiss || if(assigns.kind == :info, do: 4000))
 
     ~H"""
     <div
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
-      id={@id}
+      id={@dom_id}
       data-flash
-      phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
+      phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@dom_id}")}
       role="alert"
       class={[
-        "group fixed top-2 right-2 mr-2 w-80 sm:w-96 z-50 overflow-hidden rounded-lg p-3 ring-1 animate-fade-in-up",
+        "group pointer-events-auto relative w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl px-4 py-3.5 shadow-md ring-1",
+        if(@rest[:hidden], do: "hidden", else: "flex"),
         @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
-        @kind == :error && "bg-rose-50 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
+        @kind == :error && "bg-rose-50 text-rose-900 ring-rose-500 fill-rose-900"
       ]}
       {@rest}
     >
-      <p :if={@title} class="flex items-center gap-1.5 text-sm font-semibold leading-6">
-        <.icon :if={@kind == :info} name="hero-information-circle-mini" class="h-4 w-4" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-4 w-4" />
-        {@title}
-      </p>
-      <p class="mt-2 text-sm leading-5">{msg}</p>
+      <.icon :if={@kind == :info} name="hero-information-circle-mini" class="h-5 w-5 shrink-0" />
+      <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-5 w-5 shrink-0" />
+      <div class="min-w-0 flex-1 text-base leading-6">
+        <p :if={@title} class="font-semibold">{@title}</p>
+        <p class={if(@title, do: "mt-0.5", else: "font-medium")}>{msg}</p>
+      </div>
       <button
         type="button"
-        class="group/close absolute top-1 right-1 p-2"
+        class="group/close -my-1.5 -mr-1.5 flex shrink-0 items-center justify-center p-1.5"
         aria-label={gettext("close")}
       >
         <.icon
@@ -282,11 +291,14 @@ defmodule MensaplanWeb.CoreComponents do
       </button>
       <div
         :if={@dismiss_ms}
-        id={"#{@id}-progress-#{:erlang.phash2(msg)}"}
         data-flash-progress
         aria-hidden="true"
-        style={"animation: flash-timer #{@dismiss_ms}ms linear forwards"}
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-emerald-500/50 motion-reduce:opacity-0 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+        style={"--flash-dismiss-ms: #{@dismiss_ms}ms"}
+        class={[
+          "pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left motion-reduce:opacity-0",
+          @kind == :info && "bg-emerald-500/50",
+          @kind == :error && "bg-rose-500/50"
+        ]}
       />
     </div>
     """
@@ -304,14 +316,23 @@ defmodule MensaplanWeb.CoreComponents do
 
   def flash_group(assigns) do
     ~H"""
-    <div id={@id}>
-      <.flash kind={:info} title={gettext("Success!")} flash={@flash} />
-      <.flash kind={:error} title={gettext("Error!")} flash={@flash} />
+    <div
+      id={@id}
+      class="pointer-events-none fixed inset-x-4 bottom-4 sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:w-96 z-50 flex flex-col items-center sm:items-end gap-2"
+    >
+      <.flash kind={:info} flash={@flash} />
+      <.flash kind={:error} flash={@flash} />
       <.flash
         id="client-error"
         kind={:error}
         title={gettext("We can't find the internet")}
-        phx-disconnected={show(".phx-client-error #client-error")}
+        phx-disconnected={
+          JS.show(
+            to: ".phx-client-error #client-error",
+            display: "flex",
+            transition: show_transition()
+          )
+        }
         phx-connected={hide("#client-error")}
         hidden
       >
@@ -323,7 +344,13 @@ defmodule MensaplanWeb.CoreComponents do
         id="server-error"
         kind={:error}
         title={gettext("Something went wrong!")}
-        phx-disconnected={show(".phx-server-error #server-error")}
+        phx-disconnected={
+          JS.show(
+            to: ".phx-server-error #server-error",
+            display: "flex",
+            transition: show_transition()
+          )
+        }
         phx-connected={hide("#server-error")}
         hidden
       >
@@ -456,7 +483,7 @@ defmodule MensaplanWeb.CoreComponents do
     <button
       type={@type}
       class={[
-        "inline-flex items-center justify-center rounded-lg p-1.5",
+        "inline-flex items-center justify-center rounded-lg p-1 sm:p-1.5",
         "transition-[background-color,color,transform,opacity] duration-fast ease-out-expo",
         "hover:scale-105 active:scale-90 phx-click-loading:scale-95 phx-click-loading:opacity-60",
         if(@active,
@@ -705,12 +732,14 @@ defmodule MensaplanWeb.CoreComponents do
       end
 
     ~H"""
-    <div class="overflow-y-auto sm:overflow-visible sm:px-0">
+    <div class="max-w-full overflow-x-auto sm:overflow-visible">
       <table class="my-5 w-full">
         <thead class="text-sm text-left leading-6 text-zinc-500">
           <tr>
-            <th :for={col <- @col} class="p-0 pr-1 pb-4 font-normal">{col[:label]}</th>
-            <th :if={@action != []} class="relative p-0 pb-4">
+            <th :for={col <- @col} class="pb-4 pr-1 sm:px-2 font-normal">
+              {col[:label]}
+            </th>
+            <th :if={@action != []} class="pb-4 sm:px-2">
               <span class="sr-only">{gettext("Actions")}</span>
             </th>
           </tr>
@@ -718,7 +747,7 @@ defmodule MensaplanWeb.CoreComponents do
         <tbody
           id={@id}
           phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}
-          class="relative divide-y divide-zinc-100 border-t border-zinc-200 text-sm leading-6 text-zinc-700"
+          class="divide-y divide-zinc-100 border-t border-zinc-200 text-sm leading-6 text-zinc-700"
         >
           <tr
             :for={row <- @rows}
@@ -728,20 +757,19 @@ defmodule MensaplanWeb.CoreComponents do
             <td
               :for={{col, i} <- Enum.with_index(@col)}
               phx-click={@row_click && @row_click.(row)}
-              class={["relative p-0", @row_click && "hover:cursor-pointer"]}
+              class={[
+                "py-2 md:py-4 pr-1 sm:px-2 [overflow-wrap:anywhere] hyphens-auto",
+                i == 0 && "font-semibold text-zinc-900",
+                @row_click && "hover:cursor-pointer"
+              ]}
             >
-              <div class="block py-2 md:py-4 pr-1 md:pr-3">
-                <span class="absolute -inset-y-px right-0 -left-4" />
-                <span class={["relative", i == 0 && "font-semibold text-zinc-900"]}>
-                  {render_slot(col, @row_item.(row))}
-                </span>
-              </div>
+              {render_slot(col, @row_item.(row))}
             </td>
-            <td :if={@action != []} class="relative w-14 p-0">
-              <div class="relative whitespace-nowrap py-4 text-right text-sm font-medium">
+            <td :if={@action != []} class="py-2 md:py-4 sm:px-2">
+              <div class="flex items-center justify-end gap-1 sm:gap-2 whitespace-nowrap font-medium">
                 <span
                   :for={action <- @action}
-                  class="relative mr-2 last:mr-0 font-semibold leading-6 text-zinc-900 transition-colors duration-fast hover:text-blue-500"
+                  class="inline-flex items-center font-semibold text-zinc-900 transition-colors duration-fast hover:text-blue-500"
                 >
                   {render_slot(action, @row_item.(row))}
                 </span>
@@ -825,7 +853,7 @@ defmodule MensaplanWeb.CoreComponents do
       <.icon name="hero-arrow-path" class="ml-1 w-3 h-3 animate-spin" />
   """
   attr :name, :string, required: true
-  attr :class, :string, default: nil
+  attr :class, :any, default: nil
 
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
@@ -836,13 +864,13 @@ defmodule MensaplanWeb.CoreComponents do
   ## JS Commands
 
   def show(js \\ %JS{}, selector) do
-    JS.show(js,
-      to: selector,
-      transition:
-        {"transition-[opacity,transform] ease-out-expo duration-normal",
-         "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
-         "opacity-100 translate-y-0 sm:scale-100"}
-    )
+    JS.show(js, to: selector, transition: show_transition())
+  end
+
+  defp show_transition do
+    {"transition-[opacity,transform] ease-out-expo duration-normal",
+     "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
+     "opacity-100 translate-y-0 sm:scale-100"}
   end
 
   def hide(js \\ %JS{}, selector) do
@@ -850,7 +878,7 @@ defmodule MensaplanWeb.CoreComponents do
       to: selector,
       time: 200,
       transition:
-        {"transition-[opacity,transform] ease-in duration-fast",
+        {"transition-[opacity,transform] ease-in duration-normal",
          "opacity-100 translate-y-0 sm:scale-100",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"}
     )

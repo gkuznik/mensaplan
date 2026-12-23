@@ -577,8 +577,8 @@ msgstr "Live-Position hier ansehen: %{url}"
 
 #: lib/mensaplan_web/live/homepage/home_live.ex:388
 #, elixir-autogen, elixir-format
-msgid "Copied to clipboard! Paste it directly, or download below."
-msgstr "In die Zwischenablage kopiert! Direkt einfügen oder unten herunterladen."
+msgid "Copied to clipboard!"
+msgstr "In die Zwischenablage kopiert!"
 
 #: lib/mensaplan_web/live/homepage/home_live.html.heex:251
 #, elixir-autogen, elixir-format
@@ -587,8 +587,8 @@ msgstr "Bild herunterladen"
 
 #: lib/mensaplan_web/live/homepage/home_live.ex:390
 #, elixir-autogen, elixir-format
-msgid "Long-press or right-click the image to share/copy, or download below."
-msgstr "Bild gedrückt halten oder rechtsklicken zum Teilen/Kopieren, oder unten herunterladen."
+msgid "Long-press or right-click the image to share/copy."
+msgstr "Bild gedrückt halten oder rechtsklicken zum Teilen/Kopieren."
 
 #: lib/mensaplan_web/live/homepage/home_live.html.heex:238
 #, elixir-autogen, elixir-format

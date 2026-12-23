@@ -263,8 +263,8 @@ export const SharePosition = {
     }
     if (hintEl) {
       hintEl.textContent = copied
-        ? this.el.dataset.hintCopied || "Copied to clipboard! Paste it directly, or download below."
-        : this.el.dataset.hintFallback || "Long-press or right-click the image to share/copy, or download below."
+        ? this.el.dataset.hintCopied || "Copied to clipboard!"
+        : this.el.dataset.hintFallback || "Long-press or right-click the image to share/copy."
     }
 
     this.js().exec(this.el.dataset.showModal)

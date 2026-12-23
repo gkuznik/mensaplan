@@ -12,6 +12,15 @@
   }
 }
 
+[data-flash-progress] {
+  animation: flash-timer var(--flash-dismiss-ms, 4000ms) linear forwards;
+}
+
+[data-flash]:hover [data-flash-progress],
+[data-flash]:focus-within [data-flash-progress] {
+  animation-play-state: paused;
+}
+
 @layer base {
   @media (prefers-reduced-motion: reduce) {
     *:not([data-flash-progress]),

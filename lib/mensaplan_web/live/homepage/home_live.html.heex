@@ -1,7 +1,7 @@
 <.flash_group flash={@flash} />
 
-<div class="flex flex-wrap justify-center gap-8">
-  <div class="p-4 select-none self-start max-w-full">
+<div class="flex flex-wrap justify-center gap-4 sm:gap-8">
+  <div class="p-4 pb-0 sm:pb-4 select-none self-start max-w-full">
     <.canteen_switcher
       canteens={@canteens}
       selected_canteen={@selected_canteen}
@@ -52,12 +52,16 @@
     </div>
   </div>
 
-  <div :if={@user} class="flex flex-wrap lg:flex-col justify-evenly ">
-    <.simple_form
+  <div
+    :if={@user}
+    class="flex flex-wrap lg:flex-col justify-center sm:justify-evenly gap-6 lg:gap-4 w-full sm:w-auto px-4 sm:px-0"
+  >
+    <.form
       for={@form}
       phx-change="position_validate"
       phx-submit="position_save"
       id="pos-form"
+      class="flex flex-col gap-2 sm:gap-4 bg-white w-full max-w-sm sm:w-auto"
     >
       <div class="hidden">
         <input type="text" name={@form[:x].name} value={@form[:x].value} id="x-pos-input" />
@@ -71,22 +75,25 @@
       </div>
       <.input type="number" field={@form[:expires_in]} label={gettext("Disappears in [minutes]")} />
       <.input type="checkbox" field={@form[:public]} label={gettext("Public")} />
-      <:actions>
-        <.button
-          type="button"
-          variant="secondary"
-          phx-click="position_clear"
-        >
-          {gettext("Clear Position")}
-        </.button>
 
-        <.tooltip content={gettext("Tip: Double click on the map to set your position.")}>
-          <.button id="set-position">
-            {gettext("Set Position")}
+      <div class="flex flex-col gap-2 sm:mt-2 sm:gap-4">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <.button
+            type="button"
+            variant="secondary"
+            phx-click="position_clear"
+            class="w-full sm:w-auto"
+          >
+            {gettext("Clear Position")}
           </.button>
-        </.tooltip>
-      </:actions>
-      <:actions>
+
+          <.tooltip content={gettext("Tip: Double click on the map to set your position.")}>
+            <.button id="set-position" class="w-full sm:w-auto">
+              {gettext("Set Position")}
+            </.button>
+          </.tooltip>
+        </div>
+
         <.button
           type="button"
           variant="outline"
@@ -125,19 +132,17 @@
           data-label-default={gettext("Share Position")}
           data-label-preparing={gettext("Preparing image...")}
           data-label-error={gettext("Could not export image")}
-          data-hint-copied={gettext("Copied to clipboard! Paste it directly, or download below.")}
-          data-hint-fallback={
-            gettext("Long-press or right-click the image to share/copy, or download below.")
-          }
-          class="w-full inline-flex items-center justify-center gap-2"
+          data-hint-copied={gettext("Copied to clipboard!")}
+          data-hint-fallback={gettext("Long-press or right-click the image to share/copy.")}
+          class="w-full gap-2"
         >
           <.icon name="hero-share" class="h-4 w-4" />
           <span data-share-label>{gettext("Share Position")}</span>
         </.button>
-      </:actions>
-    </.simple_form>
+      </div>
+    </.form>
 
-    <div class="mx-6 lg:m-0 lg:mt-4">
+    <div class="w-full max-w-sm sm:w-auto sm:mx-6 lg:m-0">
       <.header>
         {gettext("Your Groups")}
         <:actions>

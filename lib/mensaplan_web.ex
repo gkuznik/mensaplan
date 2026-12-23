@@ -54,6 +54,9 @@ defmodule MensaplanWeb do
       use Phoenix.LiveView,
         layout: {MensaplanWeb.Layouts, :app}
 
+      import Phoenix.LiveView, except: [put_flash: 3]
+      import MensaplanWeb, only: [put_flash: 3]
+
       unquote(html_helpers())
     end
   end
@@ -61,6 +64,9 @@ defmodule MensaplanWeb do
   def live_component do
     quote do
       use Phoenix.LiveComponent
+
+      import Phoenix.LiveView, except: [put_flash: 3]
+      import MensaplanWeb, only: [put_flash: 3]
 
       unquote(html_helpers())
     end
@@ -102,6 +108,19 @@ defmodule MensaplanWeb do
         router: MensaplanWeb.Router,
         statics: MensaplanWeb.static_paths()
     end
+  end
+
+  @doc """
+  Puts a flash message on a LiveView socket alongside a unique nonce so
+  repeated or back-to-back flashes always re-render and reset their timer.
+  """
+  def put_flash(%Phoenix.LiveView.Socket{} = socket, key, msg) do
+    socket
+    |> Phoenix.LiveView.put_flash(key, msg)
+    |> Phoenix.LiveView.put_flash(
+      "#{key}_id",
+      Integer.to_string(System.unique_integer([:positive]))
+    )
   end
 
   @doc """

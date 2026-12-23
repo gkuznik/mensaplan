@@ -577,7 +577,7 @@ msgstr ""
 
 #: lib/mensaplan_web/live/homepage/home_live.ex:388
 #, elixir-autogen, elixir-format
-msgid "Copied to clipboard! Paste it directly, or download below."
+msgid "Copied to clipboard!"
 msgstr ""
 
 #: lib/mensaplan_web/live/homepage/home_live.html.heex:251
@@ -587,7 +587,7 @@ msgstr ""
 
 #: lib/mensaplan_web/live/homepage/home_live.ex:390
 #, elixir-autogen, elixir-format
-msgid "Long-press or right-click the image to share/copy, or download below."
+msgid "Long-press or right-click the image to share/copy."
 msgstr ""
 
 #: lib/mensaplan_web/live/homepage/home_live.html.heex:238
