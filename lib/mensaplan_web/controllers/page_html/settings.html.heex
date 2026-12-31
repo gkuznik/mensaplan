@@ -7,8 +7,15 @@
     <.avatar user={@user} class="mr-4" />
     <div>
       <h2 class="text-xl font-bold">{@user.name}</h2>
-      <p :if={Map.has_key?(@user, :email)} class="text-gray-500">{@user.email}</p>
+      <p :if={@user.email} class="text-gray-500">{@user.email}</p>
     </div>
+  </div>
+
+  <div class="flex justify-center">
+    <.button href="/notifications" variant="outline">
+      <.icon name="hero-bell-alert" class="h-4 w-4 mr-2" />
+      {gettext("Manage Dish Notifications")}
+    </.button>
   </div>
 
   <form action={~p"/en/settings"} method="post">

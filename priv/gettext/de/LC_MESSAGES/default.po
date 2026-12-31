@@ -11,12 +11,12 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/mensaplan_web/components/core_components.ex:625
+#: lib/mensaplan_web/components/core_components.ex:743
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Optionen"
 
-#: lib/mensaplan_web/live/group/edit_form_component.html.heex:70
+#: lib/mensaplan_web/live/group/edit_form_component.html.heex:71
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete this group?"
 msgstr "Möchtest du diese Gruppe löschen?"
@@ -26,23 +26,23 @@ msgstr "Möchtest du diese Gruppe löschen?"
 msgid "Are you sure you want to kick this user?"
 msgstr "Möchtest du diesen Benutzer entfernen?"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:164
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:172
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to leave this group?"
 msgstr "Möchtest du diese Gruppe verlassen?"
 
-#: lib/mensaplan_web/components/core_components.ex:301
+#: lib/mensaplan_web/components/core_components.ex:339
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Verbindung wird wiederhergestellt"
 
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:45
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:154
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:162
 #, elixir-autogen, elixir-format
 msgid "Avatar"
 msgstr "Profilbild"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:116
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:87
 #, elixir-autogen, elixir-format
 msgid "Clear Position"
 msgstr "Position löschen"
@@ -57,7 +57,7 @@ msgstr "Gruppe erstellen"
 msgid "Creating..."
 msgstr "Wird erstellt..."
 
-#: lib/mensaplan_web/live/group/edit_form_component.html.heex:73
+#: lib/mensaplan_web/live/group/edit_form_component.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Delete Group"
 msgstr "Gruppe löschen"
@@ -67,7 +67,8 @@ msgstr "Gruppe löschen"
 msgid "Dish"
 msgstr "Gericht"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:158
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:166
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:586
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -77,17 +78,12 @@ msgstr "Bearbeiten"
 msgid "Edit Group %{name}"
 msgstr "Gruppe %{name} bearbeiten"
 
-#: lib/mensaplan_web/components/core_components.ex:292
-#, elixir-autogen, elixir-format
-msgid "Error!"
-msgstr "Fehler!"
-
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:36
 #, elixir-autogen, elixir-format
 msgid "Generating..."
 msgstr "Wird generiert..."
 
-#: lib/mensaplan_web/components/core_components.ex:313
+#: lib/mensaplan_web/components/core_components.ex:357
 #, elixir-autogen, elixir-format
 msgid "Hang in there while we get back on track"
 msgstr "Einen Moment Geduld bitte"
@@ -97,7 +93,7 @@ msgstr "Einen Moment Geduld bitte"
 msgid "Kick"
 msgstr "Entfernen"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:166
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:174
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "Verlassen"
@@ -116,7 +112,7 @@ msgstr "Mitglieder"
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:13
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:46
 #: lib/mensaplan_web/live/group/form_component.ex:20
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:155
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Name"
@@ -126,18 +122,19 @@ msgstr "Name"
 msgid "New Invite"
 msgstr "Neue Einladung"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:184
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "No dishes available today."
 msgstr "Heute keine Gerichte verfügbar."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:109
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "Public"
 msgstr "Öffentlich"
 
-#: lib/mensaplan_web/controllers/page_html/settings.html.heex:24
+#: lib/mensaplan_web/controllers/page_html/settings.html.heex:31
 #: lib/mensaplan_web/live/group/edit_form_component.html.heex:17
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "Save Changes"
 msgstr "Änderungen speichern"
@@ -147,27 +144,22 @@ msgstr "Änderungen speichern"
 msgid "Saving..."
 msgstr "Wird gespeichert..."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:121
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "Set Position"
 msgstr "Position setzen"
 
-#: lib/mensaplan_web/components/core_components.ex:308
+#: lib/mensaplan_web/components/core_components.ex:346
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Etwas ist schiefgelaufen!"
 
-#: lib/mensaplan_web/components/core_components.ex:291
-#, elixir-autogen, elixir-format
-msgid "Success!"
-msgstr "Erfolgreich!"
-
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:119
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:90
 #, elixir-autogen, elixir-format
 msgid "Tip: Double click on the map to set your position."
 msgstr "Tipp: Doppelklicke auf die Karte um deine Position zu setzen"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:175
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:183
 #, elixir-autogen, elixir-format
 msgid "Today's Menu"
 msgstr "Heutiges Menü"
@@ -178,7 +170,7 @@ msgstr "Heutiges Menü"
 msgid "URL to Group Avatar"
 msgstr "Link zum Gruppenbild"
 
-#: lib/mensaplan_web/components/core_components.ex:296
+#: lib/mensaplan_web/components/core_components.ex:328
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Internet Verbindung verloren"
@@ -191,20 +183,23 @@ msgstr "Internet Verbindung verloren"
 msgid "You are not the owner of this group"
 msgstr "DU bist nicht Eigentumer dieser Gruppe"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:139
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Your Groups"
 msgstr "Deine Gruppen"
 
-#: lib/mensaplan_web/components/core_components.ex:217
-#: lib/mensaplan_web/components/core_components.ex:271
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:230
+#: lib/mensaplan_web/components/core_components.ex:210
+#: lib/mensaplan_web/components/core_components.ex:285
+#: lib/mensaplan_web/components/layouts/navbar.html.heex:4
+#: lib/mensaplan_web/components/layouts/navbar.html.heex:8
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:112
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "Schließen"
 
 #: lib/mensaplan_web/live/group/form_component.ex:10
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:142
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:150
 #, elixir-autogen, elixir-format
 msgid "New Group"
 msgstr "Neue Gruppe"
@@ -219,12 +214,12 @@ msgstr "Jeder Einladungslink kann nur einmal verwendet werden"
 msgid "Are you sure you want to change the owner?"
 msgstr "Möchtest du diese Gruppe an jemand anderen übertragen?"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:108
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Disappears in [minutes]"
 msgstr "Verschwindet in [Minuten]"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:11
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:27
 #: lib/mensaplan_web/controllers/page_controller.ex:9
 #, elixir-autogen, elixir-format
 msgid "About"
@@ -245,7 +240,7 @@ msgstr "Möchtest du beitreten?"
 msgid "Find friends and food!"
 msgstr "Finde Freunde und Essen!"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:5
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Startseite"
@@ -260,12 +255,12 @@ msgstr "Wenn du nicht beitreten möchtest, kannst du das einfach ignorieren."
 msgid "Join Group"
 msgstr "Gruppe beitreten"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:50
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:70
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Abmelden"
 
-#: lib/mensaplan_web/controllers/page_html/settings.html.heex:20
+#: lib/mensaplan_web/controllers/page_html/settings.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Make Positions public by default"
 msgstr "Positionen standardmäßig öffentlich machen"
@@ -276,7 +271,7 @@ msgstr "Positionen standardmäßig öffentlich machen"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:57
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Sign In"
 msgstr "Anmelden"
@@ -337,12 +332,12 @@ msgid "To set your position on the map, double click on the place where you are.
 msgstr "Um deine Position auf der Karte zu setzen, klicke einfach doppelt auf die Stelle, an der du dich befindest. Du kannst auch zuerst auf die Position klicken um den Avatar zu bewegen und dann den Button \"Position setzen\" verwenden."
 
 #: lib/mensaplan_web/controllers/dish_html/show.html.heex:31
-#: lib/mensaplan_web/live/dishes/dishes_component.ex:25
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:30
 #, elixir-autogen, elixir-format
 msgid "Price for students"
 msgstr "Preis für Studierende"
 
-#: lib/mensaplan_web/live/dishes/dishes_component.ex:28
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:33
 #: lib/mensaplan_web/live/dishes/dishes_live.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Dishlikes"
@@ -353,7 +348,7 @@ msgstr "Beliebheit"
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:84
+#: lib/mensaplan_web/live/dishes/dishes_live.html.heex:90
 #, elixir-autogen, elixir-format
 msgid "Apply"
 msgstr "Anwenden"
@@ -363,7 +358,7 @@ msgstr "Anwenden"
 msgid "Cheapest"
 msgstr "Billig"
 
-#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:8
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:14
 #: lib/mensaplan_web/live/dishes/dishes_live.ex:39
 #, elixir-autogen, elixir-format
 msgid "Dishes"
@@ -455,11 +450,12 @@ msgstr "Lerne mehr über Mensaplan, den Helfer für die TUM Mensa."
 
 #: lib/mensaplan_web/components/core_components.ex:80
 #: lib/mensaplan_web/controllers/dish_html/show.html.heex:28
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:477
 #, elixir-autogen, elixir-format
 msgid "Canteen"
 msgstr "Mensa"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:16
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:20
 #, elixir-autogen, elixir-format
 msgid "Top down view of %{canteen}"
 msgstr "Grundriss %{canteen}"
@@ -484,7 +480,7 @@ msgstr "In einer Welt voller wechselnder Speisepläne und folgenschwerer Mittags
 msgid "What is a Dishlike™?"
 msgstr "Was ist ein Dishlike™?"
 
-#: lib/mensaplan_web/controllers/dish_html.ex:542
+#: lib/mensaplan_web/controllers/dish_html.ex:544
 #, elixir-autogen, elixir-format
 msgid "1 serving"
 msgid_plural "%{count} servings"
@@ -503,7 +499,7 @@ msgstr[1] "%{count}-mal in allen Mensen"
 msgid "Constant across %{count} servings (%{start_date} – %{end_date})."
 msgstr "Konstant über %{count} Angebote (%{start_date} – %{end_date})."
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:387
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Could not export image"
 msgstr "Bild konnte nicht exportiert werden"
@@ -528,7 +524,7 @@ msgstr "Min"
 msgid "Observed once on %{date}."
 msgstr "Einmalig am %{date} angeboten."
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:386
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Preparing image..."
 msgstr "Bild wird erstellt..."
@@ -543,9 +539,9 @@ msgstr "Preisverlauf"
 msgid "Price history chart"
 msgstr "Preisverlaufsdiagramm"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:353
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:56
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:224
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:132
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:140
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:223
 #, elixir-autogen, elixir-format
 msgid "Share Position"
 msgstr "Position teilen"
@@ -555,42 +551,366 @@ msgstr "Position teilen"
 msgid "Unchanged"
 msgstr "Unverändert"
 
-#: lib/mensaplan_web/controllers/dish_html.ex:688
+#: lib/mensaplan_web/controllers/dish_html.ex:690
 #, elixir-autogen, elixir-format
 msgid "est. 500g"
 msgstr "ca. 500g"
 
-#: lib/mensaplan_web/controllers/dish_html.ex:685
+#: lib/mensaplan_web/controllers/dish_html.ex:687
 #, elixir-autogen, elixir-format
 msgid "per 100g"
 msgstr "pro 100g"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:381
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:128
 #, elixir-autogen, elixir-format
 msgid "See live position at %{host}"
 msgstr "Live-Position auf %{host}"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:379
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:125
 #, elixir-autogen, elixir-format
 msgid "See live position here: %{url}"
 msgstr "Live-Position hier ansehen: %{url}"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:388
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Copied to clipboard!"
 msgstr "In die Zwischenablage kopiert!"
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:251
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:239
 #, elixir-autogen, elixir-format
 msgid "Download Image"
 msgstr "Bild herunterladen"
 
-#: lib/mensaplan_web/live/homepage/home_live.ex:390
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Long-press or right-click the image to share/copy."
 msgstr "Bild gedrückt halten oder rechtsklicken zum Teilen/Kopieren."
 
-#: lib/mensaplan_web/live/homepage/home_live.html.heex:238
+#: lib/mensaplan_web/live/homepage/home_live.html.heex:227
 #, elixir-autogen, elixir-format
 msgid "Your position on the floor plan"
 msgstr "Deine Position auf dem Grundriss"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:79
+#, elixir-autogen, elixir-format
+msgid "Add Discord Email"
+msgstr "Discord-E-Mail hinzufügen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "Add Email"
+msgstr "E-Mail hinzufügen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:56
+#, elixir-autogen, elixir-format
+msgid "Add Webhook"
+msgstr "Webhook hinzufügen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:404
+#, elixir-autogen, elixir-format
+msgid "Add at least one delivery channel above before creating a dish alert rule."
+msgstr "Füge oben mindestens einen Kanal hinzu, bevor du eine Gericht-Regel erstellst."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:426
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:429
+#, elixir-autogen, elixir-format
+msgid "All canteens"
+msgstr "Alle Mensen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:223
+#, elixir-autogen, elixir-format
+msgid "Auto-detected: %{type}"
+msgstr "Automatisch erkannt: %{type}"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:257
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:429
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:491
+#, elixir-autogen, elixir-format
+msgid "Channel"
+msgstr "Kanal"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:564
+#, elixir-autogen, elixir-format
+msgid "Channel inactive"
+msgstr "Kanal inaktiv"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Configure email addresses or webhooks once and reuse them across your rules."
+msgstr "Richte E-Mail-Adressen oder Webhooks einmal ein und nutze sie in beliebig vielen Regeln."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:512
+#, elixir-autogen, elixir-format
+msgid "Create Alert"
+msgstr "Regel erstellen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:372
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:597
+#, elixir-autogen, elixir-format
+msgid "Delete"
+msgstr "Löschen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:370
+#, elixir-autogen, elixir-format
+msgid "Delete this channel and any rules using it?"
+msgstr "Diesen Kanal und alle zugehörigen Regeln löschen?"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:595
+#, elixir-autogen, elixir-format
+msgid "Delete this notification rule?"
+msgstr "Diese Benachrichtigungsregel löschen?"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:23
+#, elixir-autogen, elixir-format
+msgid "Delivery Channels"
+msgstr "Benachrichtigungskanäle"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:388
+#, elixir-autogen, elixir-format
+msgid "Dish Alert Rules"
+msgstr "Gericht-Benachrichtigungsregeln"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Dish Notifications"
+msgstr "Gericht-Benachrichtigungen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:438
+#, elixir-autogen, elixir-format
+msgid "Dish pattern"
+msgstr "Gerichtsmuster"
+
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:62
+#, elixir-autogen, elixir-format
+msgid "Dislike"
+msgstr "Dislike"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:417
+#, elixir-autogen, elixir-format
+msgid "Edit Rule"
+msgstr "Regel bearbeiten"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:146
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:291
+#, elixir-autogen, elixir-format
+msgid "Email"
+msgstr "E-Mail"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:196
+#, elixir-autogen, elixir-format
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Get notified by email or webhook when matching dishes are scheduled for lunch."
+msgstr "Erhalte Benachrichtigungen per E-Mail oder Webhook, wenn passende Gerichte auf dem Speiseplan stehen."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:249
+#, elixir-autogen, elixir-format
+msgid "HTTPS public URLs only. Provider type is auto-detected from the URL and can be overridden above."
+msgstr "Nur öffentliche HTTPS-URLs. Der Typ wird automatisch aus der URL erkannt und kann oben angepasst werden."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:189
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:211
+#, elixir-autogen, elixir-format
+msgid "Label"
+msgstr "Bezeichnung"
+
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:39
+#, elixir-autogen, elixir-format
+msgid "Like"
+msgstr "Like"
+
+#: lib/mensaplan_web/controllers/page_html/settings.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "Manage Dish Notifications"
+msgstr "Gericht-Benachrichtigungen verwalten"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:456
+#, elixir-autogen, elixir-format
+msgid "Matches %{count} known dish"
+msgid_plural "Matches %{count} known dishes"
+msgstr[0] "Passt zu %{count} bekanntem Gericht"
+msgstr[1] "Passt zu %{count} bekannten Gerichten"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:394
+#, elixir-autogen, elixir-format
+msgid "Matches both German and English dish names from start to end using * (wildcard) and | (OR)."
+msgstr "Prüft deutsche und englische Gerichtsnamen von Anfang bis Ende mit * (Platzhalter) und | (ODER)."
+
+#: lib/mensaplan_web/components/layouts/navbar.html.heex:22
+#, elixir-autogen, elixir-format
+msgid "Menu"
+msgstr "Menü"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:419
+#, elixir-autogen, elixir-format
+msgid "New Dish Alert"
+msgstr "Neue Gericht-Regel"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:269
+#, elixir-autogen, elixir-format
+msgid "No delivery channels yet. Add an email address or webhook to start receiving alerts."
+msgstr "Noch keine Kanäle vorhanden. Füge eine E-Mail-Adresse oder einen Webhook hinzu."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:522
+#, elixir-autogen, elixir-format
+msgid "No dish alerts configured yet."
+msgstr "Noch keine Gericht-Regeln angelegt."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:499
+#, elixir-autogen, elixir-format
+msgid "Notification language"
+msgstr "Benachrichtigungssprache"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:484
+#, elixir-autogen, elixir-format
+msgid "Notification time (Europe/Berlin)"
+msgstr "Benachrichtigungszeit (Europe/Berlin)"
+
+#: lib/mensaplan_web/components/layouts/navbar_links.html.heex:21
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:26
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:202
+#, elixir-autogen, elixir-format
+msgid "Other email addresses require clicking a verification link we send before alerts are delivered."
+msgstr "Andere E-Mail-Adressen müssen vor dem Versand über einen Bestätigungslink verifiziert werden."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:577
+#, elixir-autogen, elixir-format
+msgid "Pause"
+msgstr "Pausieren"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:303
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:552
+#, elixir-autogen, elixir-format
+msgid "Paused"
+msgstr "Pausiert"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:315
+#, elixir-autogen, elixir-format
+msgid "Pending verification"
+msgstr "Bestätigung ausstehend"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:349
+#, elixir-autogen, elixir-format
+msgid "Re-enable"
+msgstr "Reaktivieren"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:94
+#, elixir-autogen, elixir-format
+msgid "Reconnect Discord"
+msgstr "Discord neu verbinden"
+
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:62
+#, elixir-autogen, elixir-format
+msgid "Remove dislike"
+msgstr "Dislike entfernen"
+
+#: lib/mensaplan_web/live/dishes/dishes_component.ex:39
+#, elixir-autogen, elixir-format
+msgid "Remove like"
+msgstr "Like entfernen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:338
+#, elixir-autogen, elixir-format
+msgid "Resend verification"
+msgstr "Bestätigung erneut senden"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:577
+#, elixir-autogen, elixir-format
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:260
+#, elixir-autogen, elixir-format
+msgid "Save Channel"
+msgstr "Kanal speichern"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:360
+#, elixir-autogen, elixir-format
+msgid "Send test"
+msgstr "Test senden"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:106
+#, elixir-autogen, elixir-format
+msgid "Signing secret for \"%{name}\" (shown once)"
+msgstr "Signierschlüssel für „%{name}“ (wird nur einmal angezeigt)"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:444
+#, elixir-autogen, elixir-format
+msgid "Strict start-to-end match (case-insensitive). Only * and | are special: e.g. pfannkuchen* or *schnitzel*|*cordon bleu*."
+msgstr "Exakter Abgleich von Anfang bis Ende (Groß-/Kleinschreibung egal). Nur * und | sind Sonderzeichen: z. B. pfannkuchen* oder *schnitzel*|*cordon bleu*."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:311
+#, elixir-autogen, elixir-format
+msgid "Verified"
+msgstr "Bestätigt"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:307
+#, elixir-autogen, elixir-format
+msgid "Verified via Discord"
+msgstr "Über Discord bestätigt"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:118
+#, elixir-autogen, elixir-format
+msgid "Verify incoming JSON webhooks via the X-Mensaplan-Signature (HMAC-SHA256) header:"
+msgstr "Prüfe eingehende JSON-Webhooks über den Header X-Mensaplan-Signature (HMAC-SHA256):"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "Want to use your Discord email without verifying manually? Sign in with Discord again to import it."
+msgstr "Möchtest du deine Discord-E-Mail ohne manuelle Bestätigung nutzen? Melde dich erneut über Discord an, um sie zu importieren."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:161
+#, elixir-autogen, elixir-format
+msgid "Webhook"
+msgstr "Webhook"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:217
+#, elixir-autogen, elixir-format
+msgid "Webhook Type"
+msgstr "Webhook-Typ"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:244
+#, elixir-autogen, elixir-format
+msgid "Webhook URL"
+msgstr "Webhook-URL"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:70
+#, elixir-autogen, elixir-format
+msgid "Your Discord email %{email} is already verified."
+msgstr "Deine Discord-E-Mail %{email} ist bereits bestätigt."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:212
+#, elixir-autogen, elixir-format
+msgid "e.g. Lunch Mattermost"
+msgstr "z. B. Mittags-Mattermost"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:190
+#, elixir-autogen, elixir-format
+msgid "e.g. TUM Mail"
+msgstr "z. B. TUM-Mail"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:416
+#, elixir-autogen, elixir-format
+msgid "paused"
+msgstr "pausiert"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:417
+#, elixir-autogen, elixir-format
+msgid "unverified"
+msgstr "unbestätigt"
+
+#: lib/mensaplan_web/live/notifications/notifications_live.html.heex:557
+#, elixir-autogen, elixir-format
+msgid "via"
+msgstr "über"

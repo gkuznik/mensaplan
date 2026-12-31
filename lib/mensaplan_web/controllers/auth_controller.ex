@@ -55,6 +55,8 @@ defmodule MensaplanWeb.AuthController do
   def callback(%{assigns: %{ueberauth_auth: %Ueberauth.Auth{} = auth}} = conn, _params) do
     case Accounts.create_or_update_user(basic_info(auth)) do
       {:ok, user} ->
+        Mensaplan.Notifications.maybe_provision_discord_email_channel(user)
+
         conn
         |> put_flash(:info, dgettext("messages", "Successfully authenticated."))
         |> put_resp_cookie(
@@ -74,10 +76,27 @@ defmodule MensaplanWeb.AuthController do
   end
 
   def basic_info(auth) do
+    raw_user =
+      case auth.extra do
+        %{raw_info: %{user: user}} when is_map(user) -> user
+        _ -> %{}
+      end
+
+    email =
+      case auth.info.email do
+        e when is_binary(e) ->
+          trimmed = String.trim(e)
+          if trimmed == "", do: nil, else: String.downcase(trimmed)
+
+        _ ->
+          nil
+      end
+
     %{
       auth_id: "oauth2|#{auth.provider}|#{auth.uid}",
       name: name_from_auth(auth),
-      email: auth.info.email,
+      email: email,
+      email_verified: email != nil and raw_user["verified"] == true,
       avatar: auth.info.image
     }
   end

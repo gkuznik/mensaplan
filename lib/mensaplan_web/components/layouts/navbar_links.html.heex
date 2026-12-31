@@ -14,6 +14,13 @@
     {gettext("Dishes")}
   </a>
   <a
+    :if={user}
+    class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
+    href="/notifications"
+  >
+    {gettext("Notifications")}
+  </a>
+  <a
     class="p-4 sm:py-2 text-gray-500 transition-colors duration-fast hover:bg-blue-50 hover:text-blue-600 rounded"
     href="/about"
   >

@@ -65,6 +65,10 @@ defmodule MensaplanWeb.Router do
       do: forward("/mailbox", Plug.Swoosh.MailboxPreview)
   end
 
+  pipeline :token_post do
+    plug :accepts, ["html", "text"]
+  end
+
   scope "/:locale", MensaplanWeb do
     pipe_through [:translate, :browser]
 
@@ -72,6 +76,14 @@ defmodule MensaplanWeb.Router do
     live "/dishes/", DishesLive
     get "/dishes/:id", DishController, :show
     get "/about", PageController, :about
+    get "/notifications/verify/:token", NotificationTokenController, :verify
+    get "/notifications/unsubscribe/:token", NotificationTokenController, :unsubscribe
+  end
+
+  scope "/:locale", MensaplanWeb do
+    pipe_through [:translate, :token_post]
+
+    post "/notifications/unsubscribe/:token", NotificationTokenController, :unsubscribe
   end
 
   scope "/:locale", MensaplanWeb do
@@ -80,6 +92,7 @@ defmodule MensaplanWeb.Router do
     live "/groups/new/", HomeLive, :group_new
     live "/groups/:id", HomeLive, :group_edit
     live "/groups/:id/invite/", HomeLive, :group_invite
+    live "/notifications", NotificationsLive
     get "/settings", PageController, :settings
     post "/settings", PageController, :update_settings
     get "/join/:invite", PageController, :join
@@ -93,6 +106,7 @@ defmodule MensaplanWeb.Router do
     get "/", PageController, :dummy
     get "/groups/:id", PageController, :dummy
     get "/dishes/:id", PageController, :dummy
+    get "/notifications", PageController, :dummy
     get "/join/:invite", PageController, :dummy
   end
 end

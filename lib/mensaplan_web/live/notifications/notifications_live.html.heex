@@ -1,0 +1,615 @@
+<.flash_group flash={@flash} />
+
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-6 flex flex-col gap-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
+        {gettext("Dish Notifications")}
+      </h1>
+      <p class="text-sm text-gray-500 mt-1">
+        {gettext("Get notified by email or webhook when matching dishes are scheduled for lunch.")}
+      </p>
+    </div>
+  </div>
+
+  <%!-- ===================================================================== --%>
+  <%!-- Delivery Channels Section                                             --%>
+  <%!-- ===================================================================== --%>
+  <section class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <.icon name="hero-paper-airplane" class="h-5 w-5 text-blue-500" />
+          {gettext("Delivery Channels")}
+          <span class="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2 py-0.5 tabular-nums">
+            {length(@channels)} / {Notifications.max_channels_per_user()}
+          </span>
+        </h2>
+        <p class="text-xs text-gray-500 mt-0.5">
+          {gettext("Configure email addresses or webhooks once and reuse them across your rules.")}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <.button
+          id="add-email-channel-btn"
+          type="button"
+          variant="outline"
+          size="sm"
+          phx-click="open_channel_form"
+          phx-value-kind="email"
+          disabled={length(@channels) >= Notifications.max_channels_per_user()}
+        >
+          <.icon name="hero-envelope" class="h-4 w-4 mr-1.5" />
+          {gettext("Add Email")}
+        </.button>
+        <.button
+          id="add-webhook-channel-btn"
+          type="button"
+          variant="outline"
+          size="sm"
+          phx-click="open_channel_form"
+          phx-value-kind="webhook"
+          disabled={length(@channels) >= Notifications.max_channels_per_user()}
+        >
+          <.icon name="hero-globe-alt" class="h-4 w-4 mr-1.5" />
+          {gettext("Add Webhook")}
+        </.button>
+      </div>
+    </div>
+
+    <%!-- One-click Discord email import banner --%>
+    <div
+      :if={
+        @can_import_discord_email and length(@channels) < Notifications.max_channels_per_user()
+      }
+      id="discord-email-banner"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/70 px-4 py-3"
+    >
+      <div class="flex items-center gap-2.5 text-sm text-blue-900">
+        <.icon name="hero-check-badge" class="h-5 w-5 text-blue-600 shrink-0" />
+        <span>
+          {gettext("Your Discord email %{email} is already verified.", email: @user.email)}
+        </span>
+      </div>
+      <.button
+        id="import-discord-email-btn"
+        type="button"
+        size="sm"
+        phx-click="import_discord_email"
+      >
+        {gettext("Add Discord Email")}
+      </.button>
+    </div>
+
+    <%!-- Hint when logged in before email scope was requested --%>
+    <div
+      :if={is_nil(@user.email) and @channels == []}
+      class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs text-gray-600"
+    >
+      <span>
+        {gettext(
+          "Want to use your Discord email without verifying manually? Sign in with Discord again to import it."
+        )}
+      </span>
+      <a href="/auth/discord" class="font-semibold text-blue-600 hover:underline shrink-0">
+        {gettext("Reconnect Discord")}
+      </a>
+    </div>
+
+    <%!-- One-time HMAC secret callout for newly created Generic JSON webhooks --%>
+    <div
+      :if={@revealed_secret}
+      id="webhook-secret-banner"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-col gap-1.5"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-semibold">
+          {gettext("Signing secret for \"%{name}\" (shown once)", name: @revealed_secret.name)}
+        </span>
+        <button
+          type="button"
+          phx-click="dismiss_secret"
+          class="text-amber-700 hover:text-amber-900"
+          aria-label={gettext("close")}
+        >
+          <.icon name="hero-x-mark" class="h-4 w-4" />
+        </button>
+      </div>
+      <p class="text-xs text-amber-800">
+        {gettext(
+          "Verify incoming JSON webhooks via the X-Mensaplan-Signature (HMAC-SHA256) header:"
+        )}
+      </p>
+      <code class="block rounded bg-white border border-amber-200 px-2.5 py-1.5 text-xs font-mono break-all select-all">
+        {@revealed_secret.secret}
+      </code>
+    </div>
+
+    <%!-- Add Channel Inline Form --%>
+    <div
+      :if={@show_channel_form}
+      id="channel-form-panel"
+      class="rounded-xl border border-blue-200 bg-blue-50/30 p-4 flex flex-col gap-4"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex rounded-lg bg-gray-100 p-1 text-xs font-semibold">
+          <button
+            type="button"
+            id="channel-tab-email"
+            phx-click="switch_channel_kind"
+            phx-value-kind="email"
+            class={[
+              "px-3 py-1.5 rounded-md transition-colors",
+              if(@channel_kind == "email",
+                do: "bg-white text-blue-600 shadow-sm",
+                else: "text-gray-600 hover:text-gray-900"
+              )
+            ]}
+          >
+            {gettext("Email")}
+          </button>
+          <button
+            type="button"
+            id="channel-tab-webhook"
+            phx-click="switch_channel_kind"
+            phx-value-kind="webhook"
+            class={[
+              "px-3 py-1.5 rounded-md transition-colors",
+              if(@channel_kind == "webhook",
+                do: "bg-white text-blue-600 shadow-sm",
+                else: "text-gray-600 hover:text-gray-900"
+              )
+            ]}
+          >
+            {gettext("Webhook")}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          phx-click="close_channel_form"
+          class="text-gray-400 hover:text-gray-600"
+          aria-label={gettext("close")}
+        >
+          <.icon name="hero-x-mark" class="h-5 w-5" />
+        </button>
+      </div>
+
+      <.form
+        for={@channel_form}
+        id="channel-form"
+        phx-change="validate_channel"
+        phx-submit="save_channel"
+        class="flex flex-col gap-4"
+      >
+        <input type="hidden" name="channel[kind]" value={@channel_kind} />
+
+        <%= if @channel_kind == "email" do %>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <.input
+              field={@channel_form[:name]}
+              type="text"
+              label={gettext("Label")}
+              placeholder={gettext("e.g. TUM Mail")}
+              required
+            />
+            <.input
+              field={@channel_form[:target]}
+              type="email"
+              label={gettext("Email address")}
+              placeholder="name@tum.de"
+              required
+            />
+          </div>
+          <p class="text-xs text-gray-500">
+            {gettext(
+              "Other email addresses require clicking a verification link we send before alerts are delivered."
+            )}
+          </p>
+        <% else %>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <.input
+              field={@channel_form[:name]}
+              type="text"
+              label={gettext("Label")}
+              placeholder={gettext("e.g. Lunch Mattermost")}
+              required
+            />
+            <div>
+              <div class="flex items-center justify-between">
+                <.label for={@channel_form[:webhook_type].id}>{gettext("Webhook Type")}</.label>
+                <span
+                  :if={@detected_webhook_type}
+                  id="webhook-auto-detected"
+                  class="text-xs font-medium text-blue-600"
+                >
+                  {gettext("Auto-detected: %{type}",
+                    type: WebhookClient.type_label(@detected_webhook_type)
+                  )}
+                </span>
+              </div>
+              <select
+                id={@channel_form[:webhook_type].id}
+                name={@channel_form[:webhook_type].name}
+                class="mt-2 block w-full rounded-md border border-gray-300 bg-white shadow-sm focus:border-zinc-400 focus:ring-0 sm:text-sm"
+              >
+                {Phoenix.HTML.Form.options_for_select(
+                  WebhookClient.type_options(),
+                  @channel_form[:webhook_type].value
+                )}
+              </select>
+            </div>
+          </div>
+
+          <.input
+            field={@channel_form[:target]}
+            type="url"
+            label={gettext("Webhook URL")}
+            placeholder="https://mattermost.in.tum.de/hooks/..."
+            required
+          />
+          <p class="text-xs text-gray-500">
+            {gettext(
+              "HTTPS public URLs only. Provider type is auto-detected from the URL and can be overridden above."
+            )}
+          </p>
+        <% end %>
+
+        <div class="flex items-center justify-end gap-2">
+          <.button type="button" variant="ghost" size="sm" phx-click="close_channel_form">
+            {gettext("Cancel")}
+          </.button>
+          <.button type="submit" size="sm">
+            {gettext("Save Channel")}
+          </.button>
+        </div>
+      </.form>
+    </div>
+
+    <%!-- Channel Cards List --%>
+    <%= if @channels == [] do %>
+      <div class="rounded-lg border border-dashed border-gray-300 py-6 px-4 text-center text-sm text-gray-500">
+        {gettext(
+          "No delivery channels yet. Add an email address or webhook to start receiving alerts."
+        )}
+      </div>
+    <% else %>
+      <div class="grid grid-cols-1 gap-3">
+        <div
+          :for={channel <- @channels}
+          id={"channel-#{channel.id}"}
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3 bg-gray-50/50"
+        >
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+              <.icon
+                name={if(channel.kind == "email", do: "hero-envelope", else: "hero-globe-alt")}
+                class="h-5 w-5"
+              />
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-sm text-gray-900 truncate">{channel.name}</span>
+                <span class="inline-flex items-center rounded bg-gray-200 px-1.5 py-0.5 text-xs font-medium text-gray-700">
+                  <%= if channel.kind == "email" do %>
+                    {gettext("Email")}
+                  <% else %>
+                    {WebhookClient.type_label(channel.webhook_type)}
+                  <% end %>
+                </span>
+
+                <%= cond do %>
+                  <% channel.disabled_reason != nil -> %>
+                    <span
+                      class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700"
+                      title={channel.disabled_reason}
+                    >
+                      {gettext("Paused")}
+                    </span>
+                  <% Channel.verified?(channel) and discord_email_channel?(@user, channel) -> %>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      {gettext("Verified via Discord")}
+                    </span>
+                  <% Channel.verified?(channel) -> %>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      {gettext("Verified")}
+                    </span>
+                  <% true -> %>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                      {gettext("Pending verification")}
+                    </span>
+                <% end %>
+              </div>
+
+              <p class="text-xs text-gray-500 truncate mt-0.5">
+                {Channel.masked_target(channel)}
+              </p>
+              <p :if={channel.disabled_reason} class="text-xs text-red-600 mt-1">
+                {channel.disabled_reason}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <.button
+              :if={channel.kind == "email" and not Channel.verified?(channel)}
+              type="button"
+              variant="outline"
+              size="sm"
+              phx-click="resend_verification"
+              phx-value-id={channel.id}
+            >
+              {gettext("Resend verification")}
+            </.button>
+
+            <.button
+              :if={channel.disabled_reason != nil}
+              type="button"
+              variant="outline"
+              size="sm"
+              phx-click="reenable_channel"
+              phx-value-id={channel.id}
+            >
+              {gettext("Re-enable")}
+            </.button>
+
+            <.button
+              :if={Channel.verified?(channel) and is_nil(channel.disabled_reason)}
+              type="button"
+              variant="ghost"
+              size="sm"
+              phx-click="test_channel"
+              phx-value-id={channel.id}
+            >
+              {gettext("Send test")}
+            </.button>
+
+            <.button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="text-red-600 hover:bg-red-50 hover:text-red-700"
+              phx-click="delete_channel"
+              phx-value-id={channel.id}
+              data-confirm={gettext("Delete this channel and any rules using it?")}
+            >
+              {gettext("Delete")}
+            </.button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <%!-- ===================================================================== --%>
+  <%!-- Dish Alert Rules Section                                              --%>
+  <%!-- ===================================================================== --%>
+  <section class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <.icon name="hero-bell-alert" class="h-5 w-5 text-blue-500" />
+          {gettext("Dish Alert Rules")}
+          <span class="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2 py-0.5 tabular-nums">
+            {length(@rules)} / {Notifications.max_rules_per_user()}
+          </span>
+        </h2>
+        <p class="text-xs text-gray-500 mt-0.5">
+          {gettext(
+            "Matches both German and English dish names from start to end using * (wildcard) and | (OR)."
+          )}
+        </p>
+      </div>
+    </div>
+
+    <%!-- Create / Edit Rule Form --%>
+    <%= if @channels == [] do %>
+      <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        {gettext("Add at least one delivery channel above before creating a dish alert rule.")}
+      </div>
+    <% else %>
+      <.form
+        for={@rule_form}
+        id="rule-form"
+        phx-change="validate_rule"
+        phx-submit="save_rule"
+        class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 flex flex-col gap-4"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-800">
+            <%= if @editing_rule do %>
+              {gettext("Edit Rule")}
+            <% else %>
+              {gettext("New Dish Alert")}
+            <% end %>
+          </h3>
+          <.button
+            :if={@editing_rule}
+            type="button"
+            variant="ghost"
+            size="sm"
+            phx-click="cancel_edit_rule"
+          >
+            {gettext("Cancel")}
+          </.button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <.input
+              field={@rule_form[:pattern]}
+              type="text"
+              label={gettext("Dish pattern")}
+              placeholder="pfannkuchen* | *pancake*"
+              phx-debounce="200"
+              required
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              {gettext(
+                "Strict start-to-end match (case-insensitive). Only * and | are special: e.g. pfannkuchen* or *schnitzel*|*cordon bleu*."
+              )}
+            </p>
+
+            <%!-- Live Dish Match Preview --%>
+            <div
+              :if={@pattern_preview}
+              id="pattern-preview"
+              class="mt-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-blue-900"
+            >
+              <span class="font-semibold">
+                {ngettext(
+                  "Matches %{count} known dish",
+                  "Matches %{count} known dishes",
+                  @pattern_preview.count,
+                  count: @pattern_preview.count
+                )}
+              </span>
+              <div :if={@pattern_preview.sample != []} class="flex flex-wrap gap-1.5 mt-1.5">
+                <span
+                  :for={dish <- @pattern_preview.sample}
+                  class="inline-block rounded bg-white border border-blue-200 px-2 py-0.5 text-gray-700"
+                >
+                  {preview_dish_name(dish, @locale)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <.input
+            field={@rule_form[:canteen]}
+            type="select"
+            label={gettext("Canteen")}
+            options={canteen_options(@canteens)}
+          />
+
+          <.input
+            field={@rule_form[:lead_hours]}
+            type="select"
+            label={gettext("Notification time (Europe/Berlin)")}
+            options={Schedule.dropdown_options(@locale)}
+          />
+
+          <.input
+            field={@rule_form[:channel_id]}
+            type="select"
+            label={gettext("Channel")}
+            options={channel_options(@channels)}
+            required
+          />
+
+          <.input
+            field={@rule_form[:locale]}
+            type="select"
+            label={gettext("Notification language")}
+            options={[{"Deutsch (DE)", "de"}, {"English (EN)", "en"}]}
+          />
+        </div>
+
+        <div class="flex justify-end">
+          <.button
+            type="submit"
+            disabled={
+              is_nil(@editing_rule) and length(@rules) >= Notifications.max_rules_per_user()
+            }
+          >
+            <%= if @editing_rule do %>
+              {gettext("Save Changes")}
+            <% else %>
+              {gettext("Create Alert")}
+            <% end %>
+          </.button>
+        </div>
+      </.form>
+    <% end %>
+
+    <%!-- Existing Rules List --%>
+    <%= if @rules == [] do %>
+      <div class="rounded-lg border border-dashed border-gray-300 py-6 px-4 text-center text-sm text-gray-500">
+        {gettext("No dish alerts configured yet.")}
+      </div>
+    <% else %>
+      <div class="flex flex-col gap-3">
+        <div
+          :for={rule <- @rules}
+          id={"rule-#{rule.id}"}
+          class={[
+            "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-opacity",
+            if(rule.enabled,
+              do: "border-gray-200 bg-white",
+              else: "border-gray-200 bg-gray-50 opacity-70"
+            )
+          ]}
+        >
+          <div class="min-w-0 flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <code class="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-sm font-semibold text-blue-800">
+                {rule.pattern}
+              </code>
+              <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+                {canteen_name(rule.canteen)}
+              </span>
+              <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 tabular-nums">
+                {Schedule.format_lead_hours(rule.lead_hours, @locale)}
+              </span>
+              <span class="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold uppercase text-gray-600">
+                {rule.locale}
+              </span>
+              <span
+                :if={not rule.enabled}
+                class="inline-flex items-center rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-600"
+              >
+                {gettext("Paused")}
+              </span>
+            </div>
+
+            <div class="text-xs text-gray-500 flex flex-wrap items-center gap-1.5">
+              <span>{gettext("via")}</span>
+              <span class="font-medium text-gray-700">{rule.channel.name}</span>
+              <span>({Channel.masked_target(rule.channel)})</span>
+              <span
+                :if={not Channel.active?(rule.channel)}
+                class="text-amber-700 font-medium"
+              >
+                · {gettext("Channel inactive")}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <.button
+              type="button"
+              variant="outline"
+              size="sm"
+              phx-click="toggle_rule"
+              phx-value-id={rule.id}
+            >
+              {if(rule.enabled, do: gettext("Pause"), else: gettext("Resume"))}
+            </.button>
+            <.button
+              type="button"
+              variant="ghost"
+              size="sm"
+              phx-click="edit_rule"
+              phx-value-id={rule.id}
+            >
+              {gettext("Edit")}
+            </.button>
+            <.button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="text-red-600 hover:bg-red-50 hover:text-red-700"
+              phx-click="delete_rule"
+              phx-value-id={rule.id}
+              data-confirm={gettext("Delete this notification rule?")}
+            >
+              {gettext("Delete")}
+            </.button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+</div>

@@ -132,3 +132,54 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Please login to access this page."
 msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:198
+#, elixir-autogen, elixir-format
+msgid "Could not import Discord email."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:225
+#, elixir-autogen, elixir-format
+msgid "Failed to send verification email."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:163
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:191
+#, elixir-autogen, elixir-format
+msgid "Maximum of %{count} channels reached."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:348
+#, elixir-autogen, elixir-format
+msgid "Maximum of %{count} notification rules reached."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:220
+#, elixir-autogen, elixir-format
+msgid "Please wait 2 minutes before resending a verification email."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:242
+#, elixir-autogen, elixir-format
+msgid "Please wait a few seconds before sending another test."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:269
+#, elixir-autogen, elixir-format
+msgid "Test notification failed: %{reason}"
+msgstr ""
+
+#: lib/mensaplan_web/controllers/notification_token_controller.ex:47
+#, elixir-autogen, elixir-format
+msgid "Unsubscribe link is invalid or has expired."
+msgstr ""
+
+#: lib/mensaplan_web/controllers/notification_token_controller.ex:22
+#, elixir-autogen, elixir-format
+msgid "Verification link is invalid or has expired."
+msgstr ""
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:261
+#, elixir-autogen, elixir-format
+msgid "Verify this email address before sending notifications."
+msgstr ""

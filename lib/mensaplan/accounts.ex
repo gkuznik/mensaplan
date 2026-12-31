@@ -94,12 +94,27 @@ defmodule Mensaplan.Accounts do
     |> Repo.insert()
   end
 
-  # update the user in case the name or avatar has changed
+  # update the user in case the name, avatar, or Discord email has changed
   def create_or_update_user(attrs \\ %{}) do
+    on_conflict =
+      from u in User,
+        update: [
+          set: [
+            name: fragment("EXCLUDED.name"),
+            avatar: fragment("EXCLUDED.avatar"),
+            email: fragment("COALESCE(EXCLUDED.email, ?)", u.email),
+            email_verified:
+              fragment(
+                "CASE WHEN EXCLUDED.email IS NOT NULL THEN EXCLUDED.email_verified ELSE ? END",
+                u.email_verified
+              )
+          ]
+        ]
+
     %User{}
     |> User.changeset(attrs)
     |> Repo.insert(
-      on_conflict: {:replace, [:name, :avatar]},
+      on_conflict: on_conflict,
       conflict_target: [:auth_id],
       returning: true
     )

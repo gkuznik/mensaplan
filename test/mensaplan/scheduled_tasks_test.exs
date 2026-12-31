@@ -135,4 +135,20 @@ defmodule Mensaplan.PeriodicallyTest do
       assert msg == "mensa-garching: 0/2 weeks fetched (0 days, 2 failed)"
     end
   end
+
+  describe "scheduling intervals" do
+    test "ms_until_next_dish_sync/1 targets 06:00 and 18:00 (12-hour cadence)" do
+      assert Periodically.ms_until_next_dish_sync(~U[2026-01-14 02:00:00Z]) == 4 * 3600 * 1000
+      assert Periodically.ms_until_next_dish_sync(~U[2026-01-14 06:00:00Z]) == 12 * 3600 * 1000
+      assert Periodically.ms_until_next_dish_sync(~U[2026-01-14 14:30:00Z]) == 210 * 60 * 1000
+      assert Periodically.ms_until_next_dish_sync(~U[2026-01-14 18:00:00Z]) == 12 * 3600 * 1000
+      assert Periodically.ms_until_next_dish_sync(~U[2026-01-14 23:00:00Z]) == 7 * 3600 * 1000
+    end
+
+    test "ms_until_next_five_minutes/1 aligns to 5-minute clock boundaries" do
+      assert Periodically.ms_until_next_five_minutes(~U[2026-01-14 08:00:00Z]) == 300_000
+      assert Periodically.ms_until_next_five_minutes(~U[2026-01-14 08:01:30Z]) == 210_000
+      assert Periodically.ms_until_next_five_minutes(~U[2026-01-14 08:04:59Z]) == 1_000
+    end
+  end
 end

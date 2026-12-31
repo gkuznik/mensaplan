@@ -32,9 +32,13 @@ config :mensaplan, MensaplanWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :mensaplan, Mensaplan.Mailer, adapter: Swoosh.Adapters.Local
 
+config :mensaplan, Mensaplan.Notifications,
+  from_email: "noreply@mensaplan.local",
+  from_name: "Mensaplan"
+
 config :ueberauth, Ueberauth,
   providers: [
-    discord: {Ueberauth.Strategy.Discord, []}
+    discord: {Ueberauth.Strategy.Discord, [default_scope: "identify email"]}
   ]
 
 # Configure esbuild (the version is required)

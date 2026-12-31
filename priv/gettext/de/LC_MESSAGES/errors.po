@@ -122,3 +122,54 @@ msgstr "Ungültiger Einladungslink. Bitte frag nach einem neuen."
 #, elixir-autogen, elixir-format
 msgid "Please login to access this page."
 msgstr "Bitte melde dich an, um auf diese Seite zuzugreifen."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:198
+#, elixir-autogen, elixir-format
+msgid "Could not import Discord email."
+msgstr "Discord-E-Mail konnte nicht importiert werden."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:225
+#, elixir-autogen, elixir-format
+msgid "Failed to send verification email."
+msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:163
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:191
+#, elixir-autogen, elixir-format
+msgid "Maximum of %{count} channels reached."
+msgstr "Maximal %{count} Kanäle erreicht."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:348
+#, elixir-autogen, elixir-format
+msgid "Maximum of %{count} notification rules reached."
+msgstr "Maximal %{count} Benachrichtigungsregeln erreicht."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:220
+#, elixir-autogen, elixir-format
+msgid "Please wait 2 minutes before resending a verification email."
+msgstr "Bitte warte 2 Minuten, bevor du eine weitere Bestätigungs-E-Mail anforderst."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:242
+#, elixir-autogen, elixir-format
+msgid "Please wait a few seconds before sending another test."
+msgstr "Bitte warte ein paar Sekunden vor dem nächsten Test."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:269
+#, elixir-autogen, elixir-format
+msgid "Test notification failed: %{reason}"
+msgstr "Test-Benachrichtigung fehlgeschlagen: %{reason}"
+
+#: lib/mensaplan_web/controllers/notification_token_controller.ex:47
+#, elixir-autogen, elixir-format
+msgid "Unsubscribe link is invalid or has expired."
+msgstr "Abmeldelink ist ungültig oder abgelaufen."
+
+#: lib/mensaplan_web/controllers/notification_token_controller.ex:22
+#, elixir-autogen, elixir-format
+msgid "Verification link is invalid or has expired."
+msgstr "Bestätigungslink ist ungültig oder abgelaufen."
+
+#: lib/mensaplan_web/live/notifications/notifications_live.ex:261
+#, elixir-autogen, elixir-format
+msgid "Verify this email address before sending notifications."
+msgstr "Bitte bestätige diese E-Mail-Adresse, bevor Benachrichtigungen gesendet werden."

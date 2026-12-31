@@ -71,6 +71,15 @@ export PORT='4000'
 
 # see API
 export API_TOKEN='secret'
+
+# Optional: SMTP for dish notification emails
+#export SMTP_RELAY='smtp.example.com'
+#export SMTP_PORT='587'
+#export SMTP_USERNAME=''
+#export SMTP_PASSWORD=''
+#export SMTP_TLS='always'
+#export SMTP_FROM_EMAIL='noreply@example.com'
+#export SMTP_FROM_NAME='Mensaplan'
 ```
 </details>
 

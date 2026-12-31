@@ -5,10 +5,12 @@ defmodule Mensaplan.Periodically do
   import Mensaplan.Helpers
   alias Mensaplan.Canteens
   alias Mensaplan.Mensa
+  alias Mensaplan.Notifications.Dispatcher
   alias Mensaplan.Positions.Position
   alias Mensaplan.Repo
   require Logger
 
+  @one_minute 60 * 1000
   @five_minutes 5 * 60 * 1000
   @daily 24 * 60 * 60 * 1000
   @default_max_concurrency 4
@@ -20,6 +22,8 @@ defmodule Mensaplan.Periodically do
   def init(state) do
     Process.send_after(self(), :fetch_dishes, @five_minutes)
     Process.send_after(self(), :expire_positions, @five_minutes)
+    Process.send_after(self(), :dispatch_notifications, @one_minute)
+    Process.send_after(self(), :prune_notification_deliveries, @daily)
     {:ok, state}
   end
 
@@ -43,11 +47,10 @@ defmodule Mensaplan.Periodically do
   end
 
   def handle_info(:fetch_dishes, state) do
-    date = local_now()
-    # fetch next week already on the weekend
-    date = if date |> Date.day_of_week() >= 6, do: Date.add(date, 2), else: date
+    today = DateTime.to_date(local_now())
+    end_date = Date.add(today, 7)
 
-    case fetch_dishes(date) do
+    case fetch_dishes_range(today, end_date, :all) do
       {:ok, message} ->
         Logger.info(message)
 
@@ -55,10 +58,73 @@ defmodule Mensaplan.Periodically do
         Logger.error(message)
     end
 
-    now = DateTime.to_time(local_now())
-    until_midnight = @daily - elem(Time.to_seconds_after_midnight(now), 0) * 1000
-    Process.send_after(self(), :fetch_dishes, until_midnight)
+    Process.send_after(self(), :fetch_dishes, ms_until_next_dish_sync(local_now()))
     {:noreply, state}
+  end
+
+  def handle_info(:dispatch_notifications, state) do
+    try do
+      case Dispatcher.dispatch_due() do
+        {:ok, %{claimed: 0, retried: 0}} ->
+          :ok
+
+        {:ok, %{claimed: claimed, retried: retried}} ->
+          Logger.info("Dispatched notifications (claimed: #{claimed}, retried: #{retried})")
+      end
+    rescue
+      error ->
+        Logger.error(
+          "Notification dispatch failed: #{Exception.format(:error, error, __STACKTRACE__)}"
+        )
+    end
+
+    Process.send_after(
+      self(),
+      :dispatch_notifications,
+      ms_until_next_five_minutes(DateTime.utc_now())
+    )
+
+    {:noreply, state}
+  end
+
+  def handle_info(:prune_notification_deliveries, state) do
+    {:ok, deleted} = Dispatcher.prune_old_deliveries(30)
+
+    if deleted > 0 do
+      Logger.info("Pruned #{deleted} old notification delivery record(s)")
+    end
+
+    Process.send_after(self(), :prune_notification_deliveries, @daily)
+    {:noreply, state}
+  end
+
+  @doc """
+  Returns milliseconds until the next 12-hour dish sync slot (`06:00` or `18:00`
+  in the local timezone of `now`).
+  """
+  def ms_until_next_dish_sync(%DateTime{} = now) do
+    {secs_today, _micro} = now |> DateTime.to_time() |> Time.to_seconds_after_midnight()
+    six_am = 6 * 3600
+    six_pm = 18 * 3600
+
+    wait_secs =
+      cond do
+        secs_today < six_am -> six_am - secs_today
+        secs_today < six_pm -> six_pm - secs_today
+        true -> 24 * 3600 - secs_today + six_am
+      end
+
+    max(wait_secs, 60) * 1000
+  end
+
+  @doc """
+  Returns milliseconds until the next 5-minute clock boundary (`:00`, `:05`, …).
+  """
+  def ms_until_next_five_minutes(%DateTime{} = now) do
+    {secs_today, _micro} = now |> DateTime.to_time() |> Time.to_seconds_after_midnight()
+    remainder = rem(secs_today, 300)
+    wait_secs = if remainder == 0, do: 300, else: 300 - remainder
+    wait_secs * 1000
   end
 
   def handle_call({:fetch_dishes, date}, _from, state) do

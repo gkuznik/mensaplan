@@ -106,21 +106,42 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
-  # ## Configuring the mailer
-  #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :mensaplan, Mensaplan.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+  if relay = System.get_env("SMTP_RELAY") do
+    tls =
+      case System.get_env("SMTP_TLS", "always") do
+        "never" -> :never
+        "if_available" -> :if_available
+        _ -> :always
+      end
+
+    smtp_config =
+      [
+        adapter: Swoosh.Adapters.SMTP,
+        relay: relay,
+        port: String.to_integer(System.get_env("SMTP_PORT", "587")),
+        tls: tls
+      ]
+      |> then(fn cfg ->
+        case System.get_env("SMTP_USERNAME") do
+          nil -> cfg
+          "" -> cfg
+          username -> Keyword.put(cfg, :username, username)
+        end
+      end)
+      |> then(fn cfg ->
+        case System.get_env("SMTP_PASSWORD") do
+          nil -> cfg
+          "" -> cfg
+          password -> Keyword.put(cfg, :password, password)
+        end
+      end)
+
+    config :mensaplan, Mensaplan.Mailer, smtp_config
+  end
+
+  if from_email = System.get_env("SMTP_FROM_EMAIL") do
+    config :mensaplan, Mensaplan.Notifications,
+      from_email: from_email,
+      from_name: System.get_env("SMTP_FROM_NAME", "Mensaplan")
+  end
 end
